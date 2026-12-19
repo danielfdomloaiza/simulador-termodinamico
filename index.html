@@ -175,7 +175,7 @@
     }
 
     html, body {
-      overflow-x: hidden;
+      overflow-x: clip;
       margin: 0;
       padding: 0;
       background-color: var(--background);
@@ -195,13 +195,21 @@
       outline-offset: 2px;
     }
 
+    /* Flex en columna (no grid): así .tabs-bar puede quedar fija respecto al
+       viewport durante todo el desplazamiento; en una fila de grid su área de
+       contención se limitaría a la propia fila. */
     .page-grid {
-      display: grid;
+      display: flex;
+      flex-direction: column;
       gap: var(--space-lg);
       padding: var(--space-lg);
       max-width: 1360px;
       margin: 0 auto;
-      overflow: hidden;
+      overflow: clip;
+    }
+
+    .page-grid > * {
+      flex: 0 0 auto;
     }
 
     .page-grid * {
@@ -288,6 +296,378 @@
     .header-actions #csv-status:empty,
     .header-actions #persist-status:empty {
       display: none;
+    }
+
+    /* Menú «Datos»: agrupa exportación, copia, borrado y formato CSV. */
+    .header-menu {
+      position: relative;
+    }
+
+    .header-menu > summary {
+      list-style: none;
+    }
+
+    .header-menu > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .header-menu[open] > summary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .header-menu-panel {
+      position: absolute;
+      top: calc(100% + var(--space-xs));
+      right: 0;
+      z-index: 70;
+      display: grid;
+      gap: var(--space-sm);
+      min-width: 260px;
+      max-width: calc(100vw - 2rem);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--rule);
+      border-radius: 0.5rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    .header-menu-panel .menu-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .header-menu-panel .btn {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .header-menu-panel .menu-note {
+      margin: 0;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--on-surface-variant);
+    }
+
+    /* En pantallas estrechas el botón «Datos» queda cerca del borde izquierdo:
+       alinear el panel a la izquierda evita que se salga por ese lado. */
+    @media (max-width: 600px) {
+      .header-menu-panel {
+        left: 0;
+        right: auto;
+        max-width: calc(100vw - 1.5rem);
+      }
+    }
+
+    .menu-chevron {
+      width: 14px;
+      height: 14px;
+      margin-left: auto;
+    }
+
+    /* Barra de pestañas fija: conserva la navegación al desplazarse. */
+    .tabs-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--background);
+      border-bottom: var(--rule);
+      box-shadow: 0 8px 18px -18px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Desplazamiento a anclas: compensa la altura real de la barra sticky
+       (la fija initApp con ResizeObserver en --tabs-bar-h). */
+    html { scroll-padding-top: calc(var(--tabs-bar-h, 5.25rem) + 0.75rem); }
+
+    /* Pestañas principales: Simulación · Calculadora · Memoria y fundamentos */
+    .app-tabs {
+      display: flex;
+      gap: var(--space-xs);
+      border-bottom: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .app-tab {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.65rem var(--space-md);
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.02em;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .app-tab:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+    }
+
+    .app-tab[aria-selected="true"] {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .app-tab-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.35rem;
+      height: 1.35rem;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      font-size: 0.6875rem;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.25rem;
+      height: 1.25rem;
+      padding: 0 0.35rem;
+      border-radius: 999px;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.625rem;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-badge.is-error {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .tab-badge.is-warning {
+      background: var(--warning-container);
+      color: var(--warning-ink);
+      border: 1px solid var(--warning);
+    }
+
+    .tab-badge.is-info {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tabs-context {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 1.75rem;
+      padding: 0 0 var(--space-xs);
+      color: var(--on-surface-variant);
+    }
+
+    .tabs-context .help-toggle {
+      flex: 0 0 auto;
+      min-height: 2rem;
+      padding: 0.2rem 0.65rem;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    .case-chip {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .case-chip.is-stale {
+      color: var(--warning-ink);
+      font-weight: 600;
+    }
+
+    /* En pantallas estrechas el chip del caso envuelve en lugar de truncarse:
+       el contexto del cálculo debe seguir completo junto al botón Ayuda. */
+    @media (max-width: 600px) {
+      .case-chip {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.35;
+      }
+    }
+
+    .stale-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--warning);
+      border-left: 4px solid var(--warning);
+      background: var(--warning-container);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    .stale-banner strong {
+      font-weight: 600;
+    }
+
+    .stale-banner .btn {
+      margin-left: auto;
+    }
+
+    .error-summary {
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--error);
+      border-left: 4px solid var(--error);
+      background: var(--error-container);
+      color: var(--on-surface);
+    }
+
+    .error-summary-title {
+      margin: 0 0 var(--space-xs);
+      font-weight: 600;
+    }
+
+    .error-summary ul {
+      margin: 0;
+      padding-left: 1.1rem;
+    }
+
+    .error-summary li {
+      margin: 0.15rem 0;
+    }
+
+    .error-summary a {
+      color: var(--error);
+      font-weight: 500;
+      text-underline-offset: 2px;
+    }
+
+    /* Números estables durante la animación y la actualización de resultados. */
+    .kpi-value,
+    .kpi-sub,
+    .telemetry-item,
+    .telemetry-item strong,
+    .failure-metric strong,
+    .case-chip,
+    .tab-badge,
+    .stale-banner {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    .tab-panel {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .tab-crosslink {
+      margin: var(--space-md) 0 0 0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Guía rápida plegable y descartable en Simulación */
+    .quick-guide {
+      border: 1px solid var(--outline-variant);
+      border-left: 4px solid var(--primary);
+      background: var(--surface-container-low);
+      scroll-margin-top: 0;
+    }
+
+    .quick-guide > summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      list-style: none;
+      color: var(--on-surface);
+    }
+
+    .quick-guide > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .quick-guide > summary:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    .quick-guide-title {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .quick-guide-chevron {
+      display: inline-block;
+      margin-left: auto;
+      font-size: 0.875rem;
+      line-height: 1;
+      color: var(--on-surface-variant);
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .quick-guide[open] .quick-guide-chevron {
+      transform: rotate(180deg);
+    }
+
+    .quick-guide-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md) var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .quick-guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin: 0;
+      padding-left: 1.25rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+
+    .quick-guide-steps li::marker,
+    .usage-steps li::marker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .quick-guide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
     }
 
     /* Presets bar */
@@ -814,6 +1194,30 @@
       line-height: 1.35;
     }
 
+    .context-help {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+    }
+
+    .context-help strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .inline-link {
+      color: var(--primary);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .inline-link:hover {
+      color: var(--primary-hover);
+    }
+
     .field-error-text {
       font-size: 0.75rem;
       color: var(--error);
@@ -1264,6 +1668,70 @@
       color: var(--on-surface-variant);
     }
 
+    /* Índice interno y guía de uso de la pestaña Memoria y fundamentos */
+    .memory-toc {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      scroll-margin-top: 0;
+    }
+
+    .memory-toc-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-md);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .memory-toc-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2rem;
+      padding: 0 var(--space-xs);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .memory-toc-list a:hover {
+      color: var(--primary-hover);
+    }
+
+    .usage-steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin: var(--space-sm) 0 0;
+      padding-left: 1.25rem;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+    }
+
+    .usage-steps strong {
+      font-weight: 600;
+    }
+
+    #memoria-como-usar,
+    #memoria-pasos,
+    #memoria-hipotesis,
+    #memoria-convencion,
+    #memoria-calores,
+    #memoria-criterio,
+    #memoria-falla,
+    #fuentes {
+      scroll-margin-top: 0;
+    }
+
     /* Memory / Calculation Modules */
     .memory-grid {
       display: grid;
@@ -1464,7 +1932,7 @@
     .mem-group-law2 .step-result.res-error { color: var(--error); }
     .mem-group-law2 .step-result.res-warning { color: var(--warning-ink); }
 
-    @media (max-width: 720px) {
+    @media (max-width: 720px), print {
       .mem-table-wrap {
         overflow-x: visible;
         border: 0;
@@ -1763,11 +2231,19 @@
       stroke-width: 1.25;
     }
 
+    .diagnosis-scope { margin-top: var(--space-xs); font-size: 0.8125rem; color: var(--on-surface-variant); }
+    .diagnosis-scope summary { cursor: pointer; }
+    .diagnosis-scope p { margin: var(--space-xs) 0 0; }
+
     .svg-reservoir-label {
       font-family: var(--font-label);
       font-size: 10px;
       fill: var(--on-surface-variant);
       letter-spacing: 0.02em;
+    }
+    @media (max-width: 720px) {
+      /* El SVG se escala (≈0.89 a 360 px): 13 px de diseño ≈ 11.5 px renderizados */
+      .svg-reservoir-label { font-size: 13px; }
     }
 
     .svg-reservoir-temp {
@@ -2045,6 +2521,11 @@
         flex: 1 1 100%;
         justify-content: center;
       }
+      .header-actions #btn-print,
+      .header-actions #btn-theme {
+        flex: 1 1 calc(50% - var(--space-sm));
+        justify-content: center;
+      }
     }
 
     /* Tabletas y dispositivos táctiles: objetivos táctiles mínimos de 44 px
@@ -2059,6 +2540,10 @@
       .tau-number,
       .anim-options label,
       .failure-toggle {
+        min-height: 44px;
+      }
+      .tabs-context .help-toggle,
+      .memory-toc-list a {
         min-height: 44px;
       }
       .tau-slider {
@@ -2088,6 +2573,49 @@
     /* Estilos de impresión: ocultar controles interactivos y optimizar layout.
        Los diagramas P-V y T-ΔS se conservan (son el contenido central del informe). */
     @media print {
+      /* Impresión del informe completo: las tres pestañas se imprimen en orden,
+         aunque en pantalla solo una esté activa. */
+      .app-tabs {
+        display: none !important;
+      }
+      .tabs-bar {
+        display: none !important;
+      }
+      #stale-banner .btn {
+        display: none !important;
+      }
+      .tab-panel {
+        display: grid !important;
+        gap: var(--space-lg);
+      }
+      .tab-panel[hidden] {
+        display: grid !important;
+      }
+      #panel-calculadora,
+      #panel-memoria {
+        break-before: page;
+      }
+      .tab-crosslink,
+      .quick-guide,
+      .context-help,
+      .memory-toc,
+      #memoria-como-usar {
+        display: none !important;
+      }
+      /* Los enlaces internos de ayuda no tienen destino útil en papel o PDF. */
+      .inline-link {
+        display: none !important;
+      }
+      .tabs-context {
+        display: none !important;
+      }
+      .header-actions {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+
       /* Forzar paleta clara al imprimir aunque el modo oscuro esté activo */
       :root, :root[data-theme="dark"] {
         color-scheme: light;
@@ -2178,30 +2706,58 @@
   </style>
 </head>
 <body>
+  <noscript><p style="padding:1rem">Este simulador requiere JavaScript habilitado.</p></noscript>
   <div class="page-grid">
     <!-- Encabezado principal -->
     <header class="app-header">
       <div class="title-block">
         <h1 class="headline">Análisis termodinámico de <strong>cilindro-émbolo</strong></h1>
         <p class="subtitle">Base másica · Sistema cerrado (Çengel) · Convención Q − Wb = ΔU · Unidades SI</p>
+        <p id="print-case-summary" class="print-only"></p>
       </div>
       <div class="header-actions">
-        <label class="label-mono" for="csv-decimal">Decimal CSV</label>
-        <select id="csv-decimal" class="select-inline" aria-label="Separador decimal para la exportación CSV">
-          <option value=".">Punto (.)</option>
-          <option value=",">Coma (,)</option>
-        </select>
-        <button type="button" id="btn-export-csv" class="btn btn-secondary" onclick="exportCSV()" title="CSV en UTF-8 con BOM; separador y decimal según el selector (coma decimal → «;», punto decimal → «,»); sin línea sep=">
+        <details id="data-menu" class="header-menu">
+          <summary class="btn btn-secondary header-menu-summary" title="Exportar, copiar, imprimir o borrar datos">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="8" ry="3" />
+              <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+            </svg>
+            <span>Datos</span>
+            <svg class="icon-svg menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div class="header-menu-panel" role="group" aria-label="Datos y exportación">
+            <div class="menu-field">
+              <label class="label-mono" for="csv-decimal">Decimal CSV</label>
+              <select id="csv-decimal" class="select-inline" aria-label="Separador decimal para la exportación CSV">
+                <option value=".">Punto (.)</option>
+                <option value=",">Coma (,)</option>
+              </select>
+            </div>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary" onclick="exportCSV()" title="CSV en UTF-8 con BOM; separador y decimal según el selector (coma decimal → «;», punto decimal → «,»); sin línea sep=">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" />
+              </svg>
+              <span>Exportar CSV</span>
+            </button>
+            <button type="button" id="btn-copy-csv" class="btn" onclick="copyCSVToClipboard()" title="Copiar CSV al portapapeles">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Copiar CSV</span>
+            </button>
+            <button type="button" id="btn-clear-state" class="btn" onclick="clearPersistedState(this)" title="Borrar el estado guardado en la plataforma o en este navegador">
+              <span>Borrar guardado</span>
+            </button>
+            <p class="menu-note">El CSV y el estado guardado corresponden al caso de simulación.</p>
+          </div>
+        </details>
+        <button type="button" id="btn-print" class="btn btn-secondary" onclick="printReport()" title="Imprimir o guardar como PDF el informe completo">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
-            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" />
+            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" />
           </svg>
-          <span>Exportar CSV</span>
-        </button>
-        <button type="button" id="btn-copy-csv" class="btn" onclick="copyCSVToClipboard()" title="Copiar CSV al portapapeles">
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span>Copiar CSV</span>
+          <span>Imprimir / PDF</span>
         </button>
         <span id="csv-status" class="csv-status" role="status" aria-live="polite"></span>
         <span id="persist-status" class="csv-status" role="status" aria-live="polite"></span>
@@ -2211,9 +2767,6 @@
           </svg>
           <span>Restablecer</span>
         </button>
-        <button type="button" id="btn-clear-state" class="btn" onclick="clearPersistedState(this)" title="Borrar el estado guardado en la plataforma o en este navegador">
-          <span>Borrar guardado</span>
-        </button>
         <button type="button" id="btn-theme" class="btn theme-switch" role="switch" aria-checked="false" aria-label="Modo oscuro" title="Activar modo oscuro" onclick="toggleTheme()">
           <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
           <span>Modo oscuro</span>
@@ -2221,6 +2774,60 @@
         <a id="link-resultados" class="btn btn-secondary results-shortcut" href="#resultados-visuales">Ver diagramas y resultados ↓</a>
       </div>
     </header>
+
+    <!-- Navegación principal por pestañas (fija al desplazarse) -->
+    <div class="tabs-bar">
+      <nav class="app-tabs" role="tablist" aria-label="Secciones de la aplicación">
+        <button type="button" id="tab-simulacion" class="app-tab" role="tab" aria-selected="true" aria-controls="panel-simulacion" tabindex="0">
+          <span class="app-tab-index" aria-hidden="true">1</span>
+          <span>Simulación</span>
+          <span id="tab-alert-badge" class="tab-badge" hidden aria-hidden="true">0</span>
+        </button>
+        <button type="button" id="tab-calculadora" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-calculadora" tabindex="-1">
+          <span class="app-tab-index" aria-hidden="true">2</span>
+          <span>Calculadora</span>
+        </button>
+        <button type="button" id="tab-memoria" class="app-tab" role="tab" aria-selected="false" aria-controls="panel-memoria" tabindex="-1">
+          <span class="app-tab-index" aria-hidden="true">3</span>
+          <span>Memoria y fundamentos</span>
+        </button>
+      </nav>
+      <div class="tabs-context">
+        <span id="case-chip" class="case-chip" title="Caso activo">Caso activo: —</span>
+        <button type="button" id="btn-help" class="btn btn-secondary help-toggle" onclick="openQuickGuide()" aria-controls="quick-guide" aria-keyshortcuts="?" title="Abrir la guía rápida de uso (atajo: ?)">Ayuda</button>
+      </div>
+    </div>
+
+    <!-- Aviso persistente cuando las entradas actuales no son válidas -->
+    <div id="stale-banner" class="stale-banner" role="status" aria-live="polite" hidden>
+      <strong>Resultados del último cálculo válido.</strong>
+      <span id="stale-banner-detail"></span>
+      <a id="stale-banner-link" class="btn btn-secondary btn-compact" href="#input-mass">Ir al primer campo inválido</a>
+    </div>
+
+    <!-- Pestaña 1: simulación -->
+    <section id="panel-simulacion" class="tab-panel" role="tabpanel" aria-labelledby="tab-simulacion">
+
+    <!-- Guía rápida plegable y descartable (el cierre se recuerda entre sesiones) -->
+    <details id="quick-guide" class="quick-guide" open aria-labelledby="quick-guide-title">
+      <summary class="quick-guide-summary">
+        <span class="label-mono">Guía rápida</span>
+        <span id="quick-guide-title" class="quick-guide-title">De la entrada al diagnóstico en 3 pasos</span>
+        <span class="quick-guide-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="quick-guide-body">
+        <ol class="quick-guide-steps">
+          <li><strong>Elija gas y condiciones.</strong> Ajuste gas ideal, masa, P₁, T₁ y el modelo térmico (cp y cv constantes, Tabla A-17 del aire o cp(T) de la Tabla A-2c). <a class="inline-link" href="#memoria" data-goto-tab="memoria" data-goto-target="memoria-hipotesis">Ver hipótesis y rangos</a></li>
+          <li><strong>Elija el proceso y el estado final.</strong> Seleccione el tipo de proceso (isocórico, isobárico, isotérmico, isentrópico o politrópico), especifique V₂/V₁ o P₂ y, si lo necesita, active la falla mecánica del contenedor.</li>
+          <li><strong>Anime o mueva τ y revise el diagnóstico.</strong> «Animar 1 → 2» o el deslizador τ recorren el proceso; el diagnóstico de Segunda Ley (S_gen) evalúa el proceso completo 1 → 2 y los diagramas muestran el estado actual. <a class="inline-link" href="#memoria" data-goto-tab="memoria" data-goto-target="memoria-pasos">Ver memoria paso a paso</a></li>
+        </ol>
+        <p class="field-helper"><strong>Atajos:</strong> <kbd>Espacio</kbd> anima o pausa (con el foco en el panel visual) · <kbd>Esc</kbd> cierra menús · <kbd>←</kbd>/<kbd>→</kbd> mueven τ en los diagramas con el foco.</p>
+        <div class="quick-guide-actions">
+          <a class="inline-link" href="#memoria" data-goto-tab="memoria" data-goto-target="memoria-como-usar">Ver guía completa en Memoria y fundamentos</a>
+          <button type="button" id="btn-dismiss-quick-guide" class="btn btn-secondary btn-compact" onclick="dismissQuickGuide()">Ocultar guía</button>
+        </div>
+      </div>
+    </details>
 
     <!-- Barra de casos de estudio predefinidos -->
     <section class="presets-bar" aria-label="Casos de estudio predefinidos">
@@ -2243,6 +2850,10 @@
         <strong id="diagnosis-sgen">— kJ/K</strong>
       </div>
     </section>
+    <p class="context-help diagnosis-help" id="sgen-help">
+      <strong>S_gen (proceso 1 → 2):</strong> entropía generada = ΔS_sis − Q₁₂/Tb. S_gen = 0: reversible ideal; S_gen &gt; 0: irreversible pero compatible con el foco térmico Tb; S_gen &lt; 0: proceso imposible. No depende de τ.
+      <a class="inline-link" href="#memoria" data-goto-tab="memoria" data-goto-target="memoria-criterio">Ver criterio de factibilidad</a>
+    </p>
 
     <!-- Indicadores principales (Lead with the answer) -->
     <section class="kpi-grid" aria-label="Resumen de resultados del proceso completo 1 a 2">
@@ -2319,6 +2930,10 @@
         <div id="thermal-model-helper" class="field-helper">
           k se deriva como cp/cv (cp = cv + R); no está tabulado. Frente a valores de tabla redondeados (p. ej. k ≈ 1.400 para aire) puede diferir en el 3.º–4.º decimal.
         </div>
+        <p class="context-help" id="thermal-model-context">
+          <strong>Modelo térmico:</strong> decide cómo se evalúan u, h y s (cp y cv a 300 K, aire tabulado o cp(T) variable). La ecuación de estado sigue siendo P·V = m·R·T.
+          <a class="inline-link" href="#memoria" data-goto-tab="memoria" data-goto-target="memoria-calores">Ver hipótesis y límites</a>
+        </p>
 
         <!-- Estado inicial -->
         <div class="unit-toolbar">
@@ -2364,6 +2979,10 @@
               <span>Politrópico (PVⁿ = cte)</span><span class="radio-badge">n libre</span>
             </button>
           </div>
+          <p class="context-help" id="process-help">
+            <strong>Proceso:</strong> isocórico (V cte), isobárico (P cte), isotérmico (T cte), isentrópico (adiabático reversible) o politrópico (PVⁿ cte). El diagnóstico de Segunda Ley evalúa el proceso completo 1 → 2.
+            <a class="inline-link" href="#memoria" data-goto-tab="memoria" data-goto-target="memoria-convencion">Ver convención de signos</a>
+          </p>
         </div>
 
         <!-- Exponente politrópico n + botón n = k -->
@@ -2441,7 +3060,7 @@
             <input id="input-pfail" type="number" class="field-input" step="any" min="0.1" max="500000" value="1000" autocomplete="off" disabled oninput="onParamChange()">
             <span id="err-pfail" class="field-error-text" hidden></span>
           </div>
-          <span class="field-helper">Rotura por sobrepresión. Los gases del modelo no son combustibles: E<sub>exp</sub> es un trabajo ideal de expansión adiabática reversible hasta P₀ y la equivalencia energética nominal de TNT es solo una comparación de energía (no estima daño, explosión ni onda de choque).</span>
+          <span class="field-helper">Rotura por sobrepresión. Los gases del modelo no son combustibles: E<sub>exp</sub> es un trabajo ideal de expansión adiabática reversible hasta P₀ y la equivalencia energética nominal de TNT es solo una comparación de energía (no estima daño, explosión ni onda de choque). <a class="inline-link" href="#memoria" data-goto-tab="memoria" data-goto-target="memoria-falla">Ver alcance de la falla</a></span>
         </div>
 
         <!-- Control de avance tau y Animación -->
@@ -2478,6 +3097,10 @@
               <input id="anim-reduce-motion" type="checkbox"> Movimiento reducido
             </label>
           </div>
+          <p class="context-help" id="tau-help">
+            <strong>Avance τ:</strong> 0 % es el estado 1 y 100 % el estado 2; los estados intermedios se muestran en diagramas, telemetría y tabla. El estado final y el diagnóstico no cambian al mover τ. Con la falla mecánica activa, la animación se detiene en τ_f y «Repetir en bucle» no aplica mientras la falla esté activa.
+            <a class="inline-link" href="#memoria" data-goto-tab="memoria" data-goto-target="memoria-pasos">Ver resultados en τ</a>
+          </p>
         </div>
       </aside>
 
@@ -2490,7 +3113,7 @@
             <span id="cylinder-scale-note" class="label-mono">Escala visual</span>
           </div>
           <div class="svg-frame svg-cylinder-wrap">
-            <svg id="svg-cilindro" class="svg-responsive" viewBox="-20 0 720 305" role="img" aria-label="Esquema del cilindro-émbolo con foco térmico"></svg>
+            <svg id="svg-cilindro" class="svg-responsive" viewBox="0 0 700 305" role="img" aria-label="Esquema del cilindro-émbolo con foco térmico"></svg>
           </div>
           <p class="svg-scroll-hint" aria-hidden="true">Desliza horizontalmente para ver el esquema completo.</p>
           <div id="tau-telemetry" class="tau-telemetry">
@@ -2597,6 +3220,12 @@
       </div>
     </main>
 
+    </section>
+    <!-- Fin de la pestaña 1 -->
+
+    <!-- Pestaña 2: calculadora de propiedades -->
+    <section id="panel-calculadora" class="tab-panel" role="tabpanel" aria-labelledby="tab-calculadora" hidden>
+
     <!-- Calculadora de estado unificada: agua y R-134a (Tablas A-4 a A-13) -->
     <section class="viz-card" aria-label="Calculadora de estado de agua y R-134a">
       <div class="viz-header">
@@ -2667,8 +3296,47 @@
       </div>
     </section>
 
+      <p class="tab-crosslink">
+        <button type="button" class="btn btn-secondary btn-compact" data-goto-tab="memoria" data-goto-target="fuentes">
+          Ver hipótesis y fuentes ↑
+        </button>
+      </p>
+    </section>
+    <!-- Fin de la pestaña 2 -->
+
+    <!-- Pestaña 3: memoria de cálculo y fundamentos -->
+    <section id="panel-memoria" class="tab-panel" role="tabpanel" aria-labelledby="tab-memoria" hidden>
+
+    <!-- Índice interno: la pestaña funciona como manual de referencia -->
+    <nav id="memoria-toc" class="memory-toc" aria-label="Índice de Memoria y fundamentos">
+      <span class="label-mono">En esta sección</span>
+      <ul class="memory-toc-list">
+        <li><a href="#memoria-como-usar">Cómo usar</a></li>
+        <li><a href="#memoria-pasos">Memoria paso a paso</a></li>
+        <li><a href="#memoria-hipotesis">Hipótesis y límites</a></li>
+        <li><a href="#fuentes">Fuentes</a></li>
+      </ul>
+    </nav>
+
+    <!-- Guía de uso completa: la pestaña funciona como manual de referencia -->
+    <section id="memoria-como-usar" class="memory-guide" aria-labelledby="memoria-como-usar-title" tabindex="-1">
+      <div class="viz-card">
+        <div class="viz-header">
+          <h2 id="memoria-como-usar-title" class="subhead-title">Cómo usar la aplicación</h2>
+          <span class="label-mono">Guía de uso</span>
+        </div>
+        <ol class="usage-steps">
+          <li><strong>Defina el gas y las condiciones iniciales.</strong> Elija el gas ideal, la masa m, la presión P₁ y la temperatura T₁. Seleccione el modelo térmico: cp y cv constantes a 300 K (Tabla A-2a), aire tabulado de la Tabla A-17 o cp(T) polinómico de la Tabla A-2c. El modelo elegido fija cómo se calculan u, h y s; la ecuación de estado es siempre P·V = m·R·T.</li>
+          <li><strong>Elija el proceso y el estado final.</strong> Seleccione isocórico, isobárico, isotérmico, isentrópico o politrópico (con exponente n libre o n = k). Indique el estado final con V₂/V₁ o con P₂; el estado 2 queda fijo para el caso. Opcionalmente active la falla mecánica del contenedor, que es un escenario ilustrativo y no predictivo.</li>
+          <li><strong>Recorra el proceso y lea el diagnóstico.</strong> Use «Animar 1 → 2» o el deslizador τ (0 % = estado 1, 100 % = estado 2) para ver la evolución en el esquema, la telemetría, los diagramas y la tabla de estados. El diagnóstico y los KPI resumen el proceso completo 1 → 2 y no cambian al mover τ: S_gen = ΔS_sis − Q₁₂/Tb; S_gen = 0 es reversible, S_gen &gt; 0 es irreversible compatible con el foco térmico único Tb y S_gen &lt; 0 es imposible.</li>
+          <li><strong>Exporte o compare.</strong> El menú «Datos» agrupa el separador decimal, la exportación y copia CSV y el borrado del estado guardado; «Imprimir / PDF» genera el informe completo. «Fijar referencia» superpone el cálculo actual en gris para comparar. La pestaña Calculadora consulta propiedades de agua y R-134a con las tablas A-4 a A-13.</li>
+        </ol>
+        <p class="table-note">Las hipótesis, la convención de signos, las limitaciones y las fuentes están en las secciones siguientes. El atajo <kbd>?</kbd> abre la guía rápida desde cualquier pestaña fuera de los campos editables.</p>
+      </div>
+    </section>
+
     <!-- Memoria de cálculo paso a paso: tabla unificada con numeración continua -->
-    <section aria-label="Memoria de cálculo paso a paso">
+    <section id="memoria-pasos" aria-label="Memoria de cálculo paso a paso" tabindex="-1">
       <div class="section-head" style="margin-bottom: var(--space-md);">
         <h2 class="section-title">Memoria de cálculo paso a paso</h2>
         <span class="label-mono">Sistema cerrado · gas ideal · Çengel</span>
@@ -2707,7 +3375,7 @@
     </section>
 
     <!-- Rigor metodológico del modelo -->
-    <section aria-label="Hipótesis, convención de signos y limitaciones del modelo">
+    <section id="memoria-hipotesis" aria-label="Hipótesis, convención de signos y limitaciones del modelo" tabindex="-1">
       <div class="viz-card">
         <div class="viz-header">
           <h2 class="subhead-title">Hipótesis, convención de signos y limitaciones del modelo</h2>
@@ -2741,7 +3409,7 @@
           </article>
 
           <!-- Convención de signos -->
-          <article class="memory-card">
+          <article class="memory-card" id="memoria-convencion">
             <div class="section-head">
               <h3 class="subhead-title">Convención de signos (Çengel)</h3>
             </div>
@@ -2754,7 +3422,7 @@
                 <span class="step-title">Segunda Ley</span>
                 <span class="step-note">S_entrada − S_salida + S_gen = ΔS_sis, lo que para transferencia térmica única a Tb da S_gen = ΔS_sis − Q/Tb.</span>
               </li>
-              <li class="memory-step">
+              <li class="memory-step" id="memoria-criterio">
                 <span class="step-title">Criterio de factibilidad</span>
                 <span class="step-note">S_gen > 0 irreversible (real/posible), S_gen = 0 reversible (límite ideal), S_gen < 0 imposible.</span>
               </li>
@@ -2767,7 +3435,7 @@
               <h3 class="subhead-title">Limitaciones del modelo</h3>
             </div>
             <ul class="memory-list">
-              <li class="memory-step">
+              <li class="memory-step" id="memoria-calores">
                 <span class="step-title">Calores específicos constantes</span>
                 <span class="step-note">Por defecto se emplean cp y cv a 300 K (Tabla A-2a); para T > 600–1000 K (especialmente gases poliatómicos como CO₂) el análisis exacto requiere tablas de gas ideal (u(T), h(T), s°(T)). El modelo opcional cp(T) de la Tabla A-2c cubre 273–1800 K; fuera de ese intervalo se advierte al usuario.</span>
               </li>
@@ -2779,12 +3447,16 @@
                 <span class="step-title">Irreversibilidades mecánicas</span>
                 <span class="step-note">Se asume émbolo sin fricción; cualquier roce mecánico adicional aumentaría S_gen y reduciría el trabajo útil.</span>
               </li>
+              <li class="memory-step" id="memoria-falla">
+                <span class="step-title">Falla mecánica no predictiva</span>
+                <span class="step-note">El escenario alternativo supone rotura por sobrepresión al alcanzar P_f y no modela dinámica de fractura, explosión ni onda de choque. E_exp es un trabajo ideal de expansión adiabática reversible hasta P₀ y la equivalencia con TNT es solo una comparación energética nominal.</span>
+              </li>
             </ul>
           </article>
         </div>
 
         <!-- Bloque único de fuentes, constantes y convenciones -->
-        <div class="sources-block" aria-label="Fuentes, constantes y convenciones">
+        <div id="fuentes" class="sources-block" aria-label="Fuentes, constantes y convenciones" tabindex="-1">
           <div class="sources-col">
             <h3 class="step-title">Fuentes</h3>
             <ul class="sources-list">
@@ -2804,6 +3476,8 @@
           </div>
         </div>
       </div>
+    </section>
+    <!-- Fin de la pestaña 3 -->
     </section>
 
     <footer class="app-footer" role="contentinfo">
@@ -2884,8 +3558,9 @@
       // Constantes base R y cv de Tabla A-2a a 300 K (Çengel)
       // cp = cv + R y k = cp / cv = 1 + R / cv se derivan algebraicamente.
       // cpPoly: coeficientes molares de cp(T) = a + bT + cT² + dT³ en
-      // kJ/(kmol·K), Tabla A-2c (273–1800 K). He y Ar son monoatómicos:
-      // cp molar constante = (5/2)·R_u ≈ 20.786 kJ/(kmol·K).
+      // kJ/(kmol·K), Tabla A-2c (273–1800 K), que solo tabula gases moleculares.
+      // He y Ar son gases monoatómicos ideales (monoIdeal: true): su cp molar
+      // constante es (5/2)·R_u ≈ 20.786 kJ/(kmol·K), fuera de la Tabla A-2c.
       var GASES = {
         aire: {
           id: 'aire',
@@ -2914,8 +3589,9 @@
           R: 2.0769,
           cv: 3.1156,
           tipo: 'monoatomico',
+          monoIdeal: true,
           tLimit: null,
-          cpPoly: [20.786, 0, 0, 0]
+          cpPoly: [20.786175, 0, 0, 0]
         },
         ar: {
           id: 'ar',
@@ -2924,8 +3600,9 @@
           R: 0.2081,
           cv: 0.3122,
           tipo: 'monoatomico',
+          monoIdeal: true,
           tLimit: null,
-          cpPoly: [20.786, 0, 0, 0]
+          cpPoly: [20.786175, 0, 0, 0]
         },
         co2: {
           id: 'co2',
@@ -3030,6 +3707,8 @@
 
       var lastValidModel = null;
       var currentValid = false;
+      var lastInvalidErrors = {};
+      var lastAlertsForBadge = [];
       var pendingRestoreNotice = '';
       var activeWarnings = [];
       var animFrameId = null;
@@ -3137,6 +3816,7 @@
           cp: cp,
           k: k,
           tipo: g.tipo,
+          monoIdeal: !!g.monoIdeal,
           tLimit: g.tLimit,
           cpPoly: g.cpPoly.slice(),
           tab: thermalModel === 'tabla' && g.id === 'aire',
@@ -3416,8 +4096,10 @@
         var f = (T - rows[lo][0]) / (rows[hi][0] - rows[lo][0]);
         return rows[lo][col] + f * (rows[hi][col] - rows[lo][col]);
       }
-      // Inversa P→T de saturación (kPa → °C): interpolación lineal en ln P entre filas dentro de [P_triple, P_c];
-      // fuera de ese intervalo devuelve NaN (sin extrapolación silenciosa). En los extremos exactos: triple y crítico.
+      // Inversa P→T de saturación (kPa → °C): interpolación lineal en P entre filas dentro de [P_triple, P_c].
+      // Es la inversa exacta de wSatLookup (P_sat(T) se interpola linealmente en T), de modo que
+      // ida y vuelta T → P_sat(T) → T_sat recupera T sin desfase. Fuera de [P_triple, P_c] devuelve NaN
+      // (sin extrapolación silenciosa). En los extremos exactos: triple y crítico.
       function wSatTFromP(P) {
         if (!(P >= W_P_TRIPLE && P <= W_P_CRIT)) return NaN;
         if (P === W_P_TRIPLE) return W_T_MIN;
@@ -3429,8 +4111,7 @@
         }
         if (seg < 0) seg = P < rows[0][1] ? 0 : n - 2;
         var a = rows[seg], b = rows[seg + 1];
-        var lnP = Math.log(P), lnA = Math.log(a[1]), lnB = Math.log(b[1]);
-        return a[0] + (lnP - lnA) / (lnB - lnA) * (b[0] - a[0]);
+        return a[0] + (P - a[1]) / (b[1] - a[1]) * (b[0] - a[0]);
       }
       // Estado de agua: entrada T (°C) o P (kPa) y calidad x (0–1). Devuelve propiedades por fase y mezcla.
       function waterState(mode, value, x) {
@@ -3731,6 +4412,7 @@
         var errors = {};
         var gas = getGasConstants(cfg.gas, cfg.thermalModel);
         var usePoly = isPolyModel(cfg);
+        // Defensa de la API pública: la interfaz ya conmuta a cp/cv constantes antes de llegar aquí.
         if (cfg.thermalModel === 'tabla' && cfg.gas !== 'aire') {
           errors.gas = 'El modo tabulado A-17 solo está disponible para aire.';
         }
@@ -3743,6 +4425,12 @@
         }
         if (!Number.isFinite(cfg.t1) || cfg.t1 < LIMITS.t1.min || cfg.t1 > LIMITS.t1.max) {
           errors.t1 = `Ingrese T₁ entre 10 y 10 000 K.`;
+        }
+        // En el proceso isentrópico Q = 0 y Tb no interviene (el campo está deshabilitado):
+        // un Tb inválido heredado de otro proceso no debe bloquear el cálculo.
+        if (cfg.process === 'isentropico' &&
+            (!Number.isFinite(cfg.tb) || cfg.tb < LIMITS.tb.min || cfg.tb > LIMITS.tb.max)) {
+          cfg = Object.assign({}, cfg, { tb: Number.isFinite(cfg.t1) ? cfg.t1 : LIMITS.tb.min });
         }
         if (!Number.isFinite(cfg.tb) || cfg.tb < LIMITS.tb.min || cfg.tb > LIMITS.tb.max) {
           errors.tb = `Ingrese Tb entre 1 y 10 000 K.`;
@@ -3968,7 +4656,8 @@
         }
         var s1 = samples[0];
         var s2 = samples[samples.length - 1];
-        var sTau = evalAtTau(cfg.tau);
+        var modelTau = Number.isFinite(cfg.tau) ? Math.max(0, Math.min(1, cfg.tau)) : 1;
+        var sTau = evalAtTau(modelTau);
 
         // Con cp variable (cp(T) o A-17) el isentrópico no tiene k constante: se reporta el exponente efectivo del tramo 1→2.
         if (proc === 'isentropico' && usePoly && Math.abs(vr - 1) > 1e-12) {
@@ -4001,8 +4690,9 @@
           if (Number.isFinite(cvTMin) && Number.isFinite(cvTMax)) {
             var cvCheck = cvMinOnInterval(gas, cvTMin, cvTMax);
             if (!(cvCheck.value > 0)) {
-              var cvBadKey = cvTMin <= 1e-12 && s1.T === cvTMin ? 't1'
-                : (effectiveTargetMode(proc, cfg.targetMode, proc === 'politropico' ? nEff : null) === 'p2' ? 'p2' : 'vr');
+              // T₁ ≥ 10 K, por lo que el mínimo nunca es la entrada T₁: el error
+              // se asigna al campo del estado final efectivo (P₂ o V₂/V₁).
+              var cvBadKey = effectiveTargetMode(proc, cfg.targetMode, proc === 'politropico' ? nEff : null) === 'p2' ? 'p2' : 'vr';
               var cvBadErrors = {};
               cvBadErrors[cvBadKey] = `El modelo cp(T) de la Tabla A-2c produce cv(T) ≤ 0 (cp(T) ≤ R) en el intervalo recorrido, con mínimo en T = ${fmtNum(cvCheck.T, 1)} K; el gas ideal estable requiere cv(T) > 0. Ajuste las condiciones o use otro modelo térmico.`;
               return { valid: false, errors: cvBadErrors, model: null };
@@ -4113,7 +4803,9 @@
               expansionModel = gas.tab ? 'tabla' : 'cpT';
               expansionName = gas.tab
                 ? 'expansión isentrópica con Tabla A-17 (aire, cp(T))'
-                : 'expansión isentrópica con cp(T) de Tabla A-2c';
+                : (gas.monoIdeal
+                  ? 'expansión isentrópica con gas monoatómico ideal (cp = (5/2)R_u constante)'
+                  : 'expansión isentrópica con cp(T) de Tabla A-2c');
               var expT = solveIsentropicTFromP(gas, failState.T, failState.P, cfg.p0);
               if (Number.isFinite(expT) && expT > 0) {
                 var candE = cfg.mass * intCvPoly(gas, expT, failState.T);
@@ -4135,6 +4827,14 @@
             failureScenario.tntKg = expEnergy === null ? null : expEnergy / TNT_KJ_PER_KG;
           }
         }
+
+        // La simulación se limita al instante de rotura: el estado mostrado en τ y el τ
+        // efectivo del modelo nunca superan τ_f. Así la telemetría, la tabla y el estado
+        // en τ no describen una trayectoria posterior a la falla como si el contenedor siguiera intacto.
+        if (failureScenario.active && failureScenario.willFail && Number.isFinite(failureScenario.tauFail)) {
+          modelTau = Math.min(modelTau, failureScenario.tauFail);
+        }
+        sTau = evalAtTau(modelTau);
 
         // Verificación local de flujo térmico: S_gen,local = ΔS_paso − ΔQ_paso/Tb ≥ 0.
         // El promedio del paso puede ocultar un cruce de Tb; se contrasta también
@@ -4265,6 +4965,7 @@
         var verdictCode = 'feasible';
         var verdictLabel = 'Compatible con foco único · irreversible';
         var verdictDetail = '';
+        var verdictScope = '';
         var xDest = null;
         var xDestNote = null;
         var xDestBound = null;
@@ -4307,7 +5008,7 @@
         }
 
         if (verdictCode !== 'idle') {
-          verdictDetail += ' El diagnóstico describe compatibilidad con el modelo ideal de foco térmico único (Tb constante) y cuasiequilibrio interno; no valida por sí solo la mecánica real del sistema (fricción, gradientes internos, múltiples focos).';
+          verdictScope = 'El diagnóstico describe compatibilidad con el modelo ideal de foco térmico único (Tb constante) y cuasiequilibrio interno; no valida por sí solo la mecánica real del sistema (fricción, gradientes internos, múltiples focos).';
         }
 
         var usefulWork = s2.Wb - cfg.p0 * (s2.V - s1.V);
@@ -4345,6 +5046,14 @@
         var tMin = Math.min(s1.T, s2.T);
         var pMax = Math.max(s1.P, s2.P);
         var alerts = [];
+        if (!wbCheck.consistent) {
+          var relErrPct = wbCheck.relError * 100;
+          var relErrTxt = relErrPct > 0 ? relErrPct.toExponential(2) + ' %' : '0 %';
+          alerts.push({
+            type: 'warning',
+            text: `Verificación interna: ∫P dV = ${fmtNum(wbNumeric, 5)} kJ difiere de W_b = ${fmtNum(s2.Wb, 5)} kJ más que la tolerancia (error relativo ${relErrTxt}). Revise el resultado antes de usarlo.`
+          });
+        }
 
         // Tabla A-17 (200–2250 K): fuera de ese intervalo los valores de h, u, s°,
         // h y u se extrapolan con cp constante del extremo; s° con cp·ln(T/T_ext);
@@ -4368,7 +5077,7 @@
           if (verdictCode === 'impossible' || verdictCode === 'warning') {
             alerts.push({ type: 'info', text: nkNote });
           }
-        } else if (usePoly && proc === 'politropico' && Math.abs(nEff - gas.k) < 0.01) {
+        } else if (usePoly && !gas.monoIdeal && proc === 'politropico' && Math.abs(nEff - gas.k) < 0.01) {
           nkNote = `Nota: con ${gas.tab ? 'la Tabla A-17 (aire)' : 'cp(T) de la Tabla A-2c'} el calor específico varía con T; n = ${fmtNum(nEff, 6)} ≈ k(300 K) = ${fmtNum(gas.k, 6)} no define un proceso isentrópico. Un politrópico con n = k₃₀₀ no es adiabático reversible (Q ≠ 0 y S_gen puede ser < 0). Use el proceso Isentrópico (Δs = 0) o el botón «Usar isentrópico».`;
           verdictDetail += ' ' + nkNote;
           alerts.push({ type: 'warning', text: nkNote });
@@ -4468,6 +5177,10 @@
 
         if (cfg.failEnabled) {
           if (failureScenario.willFail) {
+            alerts.push({
+              type: 'info',
+              text: `Los indicadores, la tabla de estados y el CSV corresponden a la trayectoria nominal completa 1 → 2; con la falla activa el recipiente se rompe en τ = ${(failureScenario.tauFail * 100).toFixed(1)}%, antes de alcanzar el estado 2.`
+            });
             if (failureScenario.energyKJ === null) {
               alerts.push({
                 type: 'warning',
@@ -4495,11 +5208,13 @@
           }
         }
 
+        var modelCfg = cloneObj(cfg);
+        modelCfg.tau = modelTau;
         return {
           valid: true,
           errors: {},
           model: {
-            cfg: cloneObj(cfg),
+            cfg: modelCfg,
             gas: gas,
             nEff: nEff,
             vr: vr,
@@ -4515,6 +5230,7 @@
             verdictCode: verdictCode,
             verdictLabel: verdictLabel,
             verdictDetail: verdictDetail,
+            verdictScope: verdictScope,
             xDest: xDest,
             xDestBound: xDestBound,
             xDestNote: xDestNote,
@@ -4576,9 +5292,15 @@
       }
 
       // Módulo de diagnóstico del proceso actual: título y comentario según el veredicto de Segunda Ley.
+      var lastDiagKey = '';
       function renderProcessDiagnosis(m) {
         var banner = document.getElementById('process-diagnosis');
         if (!banner || !m) return;
+        // Región aria-live: no reescribir el DOM si el contenido no cambió (evita reanuncios).
+        var diagKey = (m.verdictCode || 'idle') + '|' + (m.verdictDetail || m.verdictLabel || '') + '|' +
+          (m.verdictScope || '') + '|' + fmtNum(m.s2.Sgen, 4);
+        if (diagKey === lastDiagKey) return;
+        lastDiagKey = diagKey;
         var code = m.verdictCode || 'idle';
         banner.className = 'diagnosis-banner state-' + code;
         var icons = { reversible: '✓', feasible: '!', impossible: '✕', warning: '⚠', idle: '∅' };
@@ -4595,6 +5317,25 @@
         if (titleEl) setMathText(titleEl, titles[code] || (m.verdictLabel || 'Diagnóstico del proceso actual'));
         var detailEl = document.getElementById('diagnosis-detail');
         if (detailEl) setMathText(detailEl, m.verdictDetail || m.verdictLabel || '');
+        // Alcance del diagnóstico: plegado por defecto para acortar el anuncio y la lectura.
+        if (detailEl && detailEl.parentNode) {
+          var scopeEl = document.getElementById('diagnosis-scope');
+          if (!scopeEl) {
+            scopeEl = document.createElement('details');
+            scopeEl.id = 'diagnosis-scope';
+            scopeEl.className = 'diagnosis-scope';
+            var scopeSum = document.createElement('summary');
+            scopeSum.textContent = 'Alcance y supuestos del diagnóstico';
+            var scopeP = document.createElement('p');
+            scopeP.id = 'diagnosis-scope-text';
+            scopeEl.appendChild(scopeSum);
+            scopeEl.appendChild(scopeP);
+            detailEl.parentNode.insertBefore(scopeEl, detailEl.nextSibling);
+          }
+          scopeEl.hidden = !m.verdictScope;
+          var scopeText = document.getElementById('diagnosis-scope-text');
+          if (scopeText) setMathText(scopeText, m.verdictScope || '');
+        }
         var sgenEl = document.getElementById('diagnosis-sgen');
         if (sgenEl) sgenEl.textContent = fmtNum(m.s2.Sgen, 4) + ' kJ/K';
       }
@@ -4616,18 +5357,231 @@
         updateCylinderScrollCue();
       }
 
+      var FIELD_INPUT_MAP = {
+        gas: 'input-gas',
+        mass: 'input-mass',
+        p1: 'input-p1',
+        t1: 'input-t1',
+        n: 'input-n',
+        nFree: 'input-n',
+        vr: 'input-vr',
+        p2: 'input-p2',
+        tb: 'input-tb',
+        t0: 'input-t0',
+        p0: 'input-p0',
+        pFail: 'input-pfail'
+      };
+
+      var PROCESS_LABELS = {
+        isocorico: 'Isocórico',
+        isobarico: 'Isobárico',
+        isotermico: 'Isotérmico',
+        isentropico: 'Isentrópico',
+        politropico: 'Politrópico'
+      };
+
+      function fmtCompact(val, decimals) {
+        if (!Number.isFinite(val)) return '—';
+        var d = typeof decimals === 'number' ? decimals : 2;
+        return String(Number(val.toFixed(d)));
+      }
+
+      function formatCaseSummary(m) {
+        if (!m || !m.cfg) return '—';
+        var proc = PROCESS_LABELS[m.cfg.process] || m.cfg.process;
+        if (m.cfg.process === 'politropico') {
+          var nVal = Number.isFinite(m.cfg.n) ? m.cfg.n : m.cfg.nFree;
+          if (Number.isFinite(nVal)) proc += ' (n = ' + fmtCompact(nVal, 3) + ')';
+        }
+        var gasName = (m.gas && m.gas.nombre) ? m.gas.nombre : m.cfg.gas;
+        return gasName + ' · ' + proc +
+          ' · ' + fmtCompact(m.cfg.p1, 2) + ' kPa / ' + fmtCompact(m.cfg.t1, 2) + ' K' +
+          ' · τ ' + fmtCompact(tauPct(m.cfg.tau), 1) + ' %';
+      }
+
+      function thermalModelLabel(cfg, gas) {
+        if (!cfg) return '';
+        if (cfg.thermalModel === 'tabla') return 'Tabla A-17 (aire tabulado)';
+        if (cfg.thermalModel === 'cpT') {
+          return gas && gas.monoIdeal
+            ? 'cp monoatómico constante (5/2)R_u, fuera de la Tabla A-2c'
+            : 'cp(T) variable, Tabla A-2c (273–1800 K)';
+        }
+        return 'cp y cv constantes, Tabla A-2a (300 K)';
+      }
+
+      function buildPrintSummary() {
+        var today = new Date();
+        var dd = String(today.getDate());
+        if (dd.length < 2) dd = '0' + dd;
+        var mm = String(today.getMonth() + 1);
+        if (mm.length < 2) mm = '0' + mm;
+        var dateStr = dd + '/' + mm + '/' + today.getFullYear();
+        var parts = ['Informe generado el ' + dateStr];
+        if (lastValidModel) {
+          parts.push(formatCaseSummary(lastValidModel));
+          parts.push('Gas ideal · cuasiequilibrio · ' + thermalModelLabel(lastValidModel.cfg, lastValidModel.gas));
+          var fail = lastValidModel.failure;
+          if (fail && fail.active) {
+            parts.push('Escenario de falla: ' + (fail.expansionName || 'expansión') + ' · equivalencia TNT nominal, no predictiva');
+          }
+        }
+        var errCount = Object.keys(lastInvalidErrors || {}).length;
+        if (errCount > 0) {
+          parts.push('Atención: ' + errCount + (errCount === 1 ? ' entrada inválida' : ' entradas inválidas') +
+            '; los resultados impresos corresponden al último cálculo válido');
+        }
+        parts.push('Modelo cilindro-émbolo v2 · esquema ' + APP_SCHEMA_VERSION);
+        return parts.join(' · ');
+      }
+
+      function updatePrintSummary() {
+        var el = document.getElementById('print-case-summary');
+        if (el) el.textContent = buildPrintSummary();
+      }
+
+      function updateCaseChip() {
+        var chip = document.getElementById('case-chip');
+        if (!chip) return;
+        var stale = Object.keys(lastInvalidErrors || {}).length > 0;
+        if (lastValidModel) {
+          chip.textContent = (stale ? 'Último cálculo válido: ' : 'Caso activo: ') + formatCaseSummary(lastValidModel);
+          chip.classList.toggle('is-stale', stale);
+          chip.title = stale
+            ? 'Resultados del último cálculo válido; hay entradas inválidas sin corregir.'
+            : 'Caso activo del último cálculo válido.';
+        } else {
+          chip.textContent = 'Caso activo: —';
+          chip.classList.remove('is-stale');
+        }
+      }
+
+      function updateTabAlertIndicator() {
+        var badge = document.getElementById('tab-alert-badge');
+        var tabBtn = document.getElementById('tab-simulacion');
+        var errCount = Object.keys(lastInvalidErrors || {}).length;
+        var warnCount = 0;
+        for (var i = 0; i < lastAlertsForBadge.length; i++) {
+          var type = lastAlertsForBadge[i] && lastAlertsForBadge[i].type;
+          if (type === 'warning' || type === 'error') warnCount++;
+        }
+        var total = errCount + warnCount;
+        if (badge) {
+          if (total > 0) {
+            badge.hidden = activeTab === 'simulacion';
+            badge.textContent = total > 99 ? '99+' : String(total);
+            badge.className = 'tab-badge ' + (errCount > 0 ? 'is-error' : 'is-warning');
+          } else {
+            badge.hidden = true;
+            badge.textContent = '0';
+            badge.className = 'tab-badge';
+          }
+        }
+        if (tabBtn) {
+          var label = 'Simulación';
+          if (total > 0) {
+            label += ', ' + total + (total === 1 ? ' alerta pendiente' : ' alertas pendientes');
+          }
+          tabBtn.setAttribute('aria-label', label);
+        }
+      }
+
+      function updateStaleBanner() {
+        var banner = document.getElementById('stale-banner');
+        if (!banner) return;
+        var keys = Object.keys(lastInvalidErrors || {});
+        var show = keys.length > 0 && activeTab !== 'calculadora';
+        if (banner.hidden !== !show) banner.hidden = !show;
+        var detail = document.getElementById('stale-banner-detail');
+        var link = document.getElementById('stale-banner-link');
+        var firstKey = keys[0];
+        var firstInp = firstKey ? FIELD_INPUT_MAP[firstKey] : null;
+        if (detail && show) {
+          var detailText = keys.length === 1
+            ? 'Hay 1 entrada inválida (' + (RESTORE_LABELS[firstKey] || firstKey) + '): los diagramas y la memoria no se han actualizado.'
+            : 'Hay ' + keys.length + ' entradas inválidas: los diagramas y la memoria no se han actualizado.';
+          if (detail.textContent !== detailText) detail.textContent = detailText;
+        }
+        if (link) {
+          var linkHidden = !(show && firstInp);
+          if (link.hidden !== linkHidden) link.hidden = linkHidden;
+          var href = '#' + (firstInp || 'input-mass');
+          if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+          if (link.textContent !== 'Ir al primer campo inválido') link.textContent = 'Ir al primer campo inválido';
+        }
+      }
+
+      function focusSimulationField(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (activeTab !== 'simulacion') {
+          activateTab('simulacion', { keepScroll: true });
+          setTabHash('simulacion');
+        }
+        var wrap = typeof el.closest === 'function' ? el.closest('.field') : null;
+        if (wrap && wrap.hidden) wrap.hidden = false;
+        try { el.focus({ preventScroll: true }); } catch (e) {
+          try { el.focus(); } catch (e2) { /* sin foco programático */ }
+        }
+        if (typeof el.scrollIntoView === 'function') {
+          try {
+            el.scrollIntoView({ behavior: reducedMotionEnabled() ? 'auto' : 'smooth', block: 'center' });
+          } catch (e3) { /* navegadores sin opciones de scroll */ }
+        }
+      }
+
+      function createErrorSummary(invalidErrors, errKeys) {
+        var box = document.createElement('div');
+        box.className = 'error-summary';
+        box.setAttribute('role', 'alert');
+        var title = document.createElement('p');
+        title.className = 'error-summary-title';
+        title.textContent = `Entrada inválida (${errKeys.length} ${errKeys.length === 1 ? 'campo' : 'campos'}): los diagramas y la memoria muestran el último cálculo válido. Seleccione un campo para corregirlo.`;
+        box.appendChild(title);
+        var ul = document.createElement('ul');
+        errKeys.forEach(function (key) {
+          var li = document.createElement('li');
+          var targetId = FIELD_INPUT_MAP[key];
+          var label = RESTORE_LABELS[key] || key;
+          if (targetId) {
+            var a = document.createElement('a');
+            a.href = '#' + targetId;
+            a.textContent = label + ': ' + invalidErrors[key];
+            a.setAttribute('data-field-target', targetId);
+            a.addEventListener('click', function (ev) {
+              ev.preventDefault();
+              focusSimulationField(targetId);
+            });
+            li.appendChild(a);
+          } else {
+            li.textContent = label + ': ' + invalidErrors[key];
+          }
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+        return box;
+      }
+
+      var lastAlertsKey = null;
       function renderErrorAndAlertBanners(invalidErrors, modelAlerts) {
+        lastInvalidErrors = invalidErrors || {};
+        lastAlertsForBadge = modelAlerts || [];
+        updateTabAlertIndicator();
+        updateStaleBanner();
+        updateCaseChip();
+        updatePrintSummary();
+
         var container = document.getElementById('alerts-container');
         if (!container) return;
+        var alertsKey = JSON.stringify([lastInvalidErrors, modelAlerts || []]);
+        if (alertsKey === lastAlertsKey && container.childNodes.length > 0) return;
+        if (alertsKey === lastAlertsKey && alertsKey === '[{},[]]') return;
+        lastAlertsKey = alertsKey;
         container.innerHTML = '';
 
-        var errKeys = Object.keys(invalidErrors || {});
+        var errKeys = Object.keys(lastInvalidErrors);
         if (errKeys.length > 0) {
-          errKeys.forEach(function (key) {
-            container.appendChild(createAlertNode('error',
-              `Entrada inválida (${RESTORE_LABELS[key] || key}): ${invalidErrors[key]} Los diagramas y la memoria mostrados corresponden al último cálculo válido.`
-            ));
-          });
+          container.appendChild(createErrorSummary(lastInvalidErrors, errKeys));
         }
 
         if (modelAlerts && modelAlerts.length > 0) {
@@ -4670,9 +5624,20 @@
         var help = document.getElementById('thermal-model-helper');
         var usePoly = cfg && cfg.thermalModel === 'cpT';
         var useTab = cfg && cfg.thermalModel === 'tabla';
+        var mono = !!(gas && gas.monoIdeal);
+        // La etiqueta de la opción cp(T) del selector distingue el gas
+        // monoatómico ideal (cp = (5/2)R_u, fuera de la Tabla A-2c).
+        var cptOpt = document.querySelector('#input-thermal-model option[value="cpT"]');
+        if (cptOpt) {
+          cptOpt.textContent = mono
+            ? 'cp monoatómico constante ((5/2)R_u · fuera de la Tabla A-2c)'
+            : 'cp(T) variable (Tabla A-2c · 273–1800 K)';
+        }
         if (el) {
           if (useTab) {
             el.textContent = `R = ${gas.R.toFixed(4)} kJ/(kg·K) · M = ${gas.M.toFixed(3)} kg/kmol · u, h, s°, P_r y v_r tabulados (A-17, ${A17_T_MIN}–${A17_T_MAX} K)`;
+          } else if (usePoly && mono) {
+            el.textContent = `R = ${gas.R.toFixed(4)} kJ/(kg·K) · M = ${gas.M.toFixed(3)} kg/kmol · gas monoatómico ideal: cp = (5/2)R_u = ${cpPolyMass(gas, 300).toFixed(4)} kJ/(kg·K) constante (no Tabla A-2c) · cv = cp − R = ${cvPolyMass(gas, 300).toFixed(4)} kJ/(kg·K)`;
           } else if (usePoly) {
             el.textContent = `R = ${gas.R.toFixed(4)} kJ/(kg·K) · M = ${gas.M.toFixed(3)} kg/kmol · cp(300 K) = ${cpPolyMass(gas, 300).toFixed(4)} · cv(300 K) = ${cvPolyMass(gas, 300).toFixed(4)} kJ/(kg·K) · cp(T) variable`;
           } else {
@@ -4682,6 +5647,8 @@
         if (help) {
           help.textContent = useTab
             ? 'Tabla A-17 (aire): h, u y s° interpoladas linealmente en T; Pr y v_r en ln(valor). El isentrópico se resuelve por búsqueda de raíz con s°(T) (Δs = 0); v_r y P_r se muestran como referencia. Válida para 200–2250 K (fuera se extrapola con cp constante).'
+            : usePoly && mono
+            ? 'Gas monoatómico ideal: cp = (5/2)·R_u es constante (20.786 kJ/(kmol·K)); no proviene de la Tabla A-2c, que no incluye gases monoatómicos. cv = cp − R; con cp constante, k = cp/cv = 5/3 y el proceso isentrópico sigue P·V^k = cte.'
             : usePoly
             ? 'Modelo cp(T) de la Tabla A-2c: cp(T) = (a + bT + cT² + dT³)/M en kJ/(kg·K), válido para 273–1800 K; cv(T) = cp(T) − R. k no es constante y el proceso isentrópico no sigue P·V^k = cte.'
             : 'k se deriva como cp/cv (cp = cv + R); no está tabulado. Frente a valores de tabla redondeados (p. ej. k ≈ 1.400 para aire) puede diferir en el 3.º–4.º decimal.';
@@ -4865,7 +5832,7 @@
             } else if (fail.expansionModel === 'none') {
               note += ` La presión del estado de falla no supera P₀ o P₀ ≤ 0: no hay expansión neta hasta el ambiente (E_exp = 0).`;
             } else {
-              note += ` E_exp es el trabajo ideal de expansión isentrópica con ${fail.expansionModel === 'tabla' ? 'Tabla A-17 (aire)' : 'cp(T) variable (Tabla A-2c)'} hasta P₀ = ${fmtNum(m.cfg.p0, 2)} kPa` +
+              note += ` E_exp es el trabajo ideal de expansión isentrópica con ${fail.expansionModel === 'tabla' ? 'Tabla A-17 (aire)' : (m.gas && m.gas.monoIdeal ? 'gas monoatómico ideal, cp = (5/2)R_u constante (fuera de la Tabla A-2c)' : 'cp(T) variable (Tabla A-2c)')} hasta P₀ = ${fmtNum(m.cfg.p0, 2)} kPa` +
                 (Number.isFinite(fail.expansionT2) ? ` (T₂ = ${fmtNum(fail.expansionT2, 2)} K), sin usar γ constante.` : '.');
             }
             note += ' La masa de TNT es una equivalencia energética nominal (1 kg TNT = 4.184 MJ) solo para comparar energía; no es una estimación de explosión, daño, fragmentos ni onda de choque, y el modelo no simula la rotura real del recipiente.';
@@ -5938,7 +6905,7 @@
         }
         var m = lastValidModel;
         referenceModel = {
-          label: `${m.gas.formula} · ${m.cfg.process} · τ = ${(m.sTau.tau * 100).toFixed(1)}%`,
+          label: `${formatCaseSummary(m)} · m = ${fmtCompact(m.cfg.mass, 3)} kg · V₂/V₁ = ${fmtCompact(m.vr, 3)}`,
           process: m.cfg.process,
           samples: m.samples.map(function (s) { return { V: s.V, P: s.P, T: s.T, dS: s.dS }; })
         };
@@ -6102,7 +7069,18 @@
             result: `T₂ = ${T2txt} K · u(T₂) = ${fmtNum(a17Lookup(s2.T, 3), 3)} kJ/kg · h(T₂) = ${fmtNum(a17Lookup(s2.T, 1), 3)} kJ/kg`,
             tau: `T(τ) = ${fmtNum(st.T, 2)} K`,
             uses: '—',
-            note: 'Tabla A-17 (Çengel 7.ª ed.; referencia 0 K para h, u y s°). Δu, Δh y Δs° se toman de la tabla; el isentrópico usa v_r o P_r.'
+            note: 'Tabla A-17 (Çengel 7.ª ed.; referencia 0 K para h, u y s°). Δu, Δh y Δs° se toman de la tabla; el isentrópico se resuelve con Δs = 0 usando s°(T); P_r y v_r se muestran como referencia.'
+          });
+        } else if (isPoly && g.monoIdeal) {
+          addMemRow(mod1, {
+            step: '1.1',
+            mag: `Constantes y cp monoatómico ideal · ${g.formula}`,
+            formula: 'cp = (5/2)·R_u (constante, molar);  cp = (5/2)·R = 2.5·R (másico);  cv = cp − R;  M = R_u/R',
+            subst: `M = 8.31447/${g.R.toFixed(4)} = ${g.M.toFixed(3)} kg/kmol; cp = 2.5·${g.R.toFixed(4)} = ${(2.5 * g.R).toFixed(4)} kJ/(kg·K); cv = ${(2.5 * g.R).toFixed(4)} − ${g.R.toFixed(4)} = ${(1.5 * g.R).toFixed(4)} kJ/(kg·K)`,
+            result: `R = ${g.R.toFixed(4)} kJ/(kg·K) · cp = ${(2.5 * g.R).toFixed(4)} · cv = ${(1.5 * g.R).toFixed(4)} kJ/(kg·K) · k = 5/3 = ${(5 / 3).toFixed(6)} (constante)`,
+            tau: `cp = ${(2.5 * g.R).toFixed(4)} kJ/(kg·K) (constante)`,
+            uses: '—',
+            note: 'Gas monoatómico ideal: cp = (5/2)·R_u ≈ 20.786 kJ/(kmol·K) es constante y no proviene de la Tabla A-2c (que no incluye gases monoatómicos). Al ser constante, la entropía usa cv·ln(T₂/T₁) + R·ln(V₂/V₁) y el isentrópico sigue P·V^k = cte con k = 5/3.'
           });
         } else if (isPoly) {
           var poly = g.cpPoly;
@@ -6236,7 +7214,9 @@
             result: `ΔU₁₂ = ${fmtNum(s2.dU, 3)} kJ (Δu = ${fmtNum(s2.du, 3)} kJ/kg) · ΔH₁₂ = ${fmtNum(s2.dH, 3)} kJ (Δh = ${fmtNum(s2.dh, 3)} kJ/kg)`,
             tau: `ΔU(τ) = ${fmtNum(st.dU, 3)} kJ (Δu = ${fmtNum(st.du, 3)} kJ/kg) · ΔH(τ) = ${fmtNum(st.dH, 3)} kJ (Δh = ${fmtNum(st.dh, 3)} kJ/kg)`,
             uses: '1.1, 2.1',
-            note: 'Tabla A-2c: cv(T) = cp(T) − R; las integrales del polinomio se evalúan de forma exacta.'
+            note: g.monoIdeal
+              ? 'Gas monoatómico ideal: cp = (5/2)·R_u constante (no Tabla A-2c); cv = cp − R y las integrales son exactas.'
+              : 'Tabla A-2c: cv(T) = cp(T) − R; las integrales del polinomio se evalúan de forma exacta.'
           });
         } else {
           addMemRow(mod24, {
@@ -6343,7 +7323,9 @@
             result: `ΔS_sis = ${fmtNum(s2.dS, 5)} kJ/K (Δs = ${fmtNum(s2.ds, 5)} kJ/(kg·K))`,
             tau: `ΔS_sis(τ) = ${fmtNum(st.dS, 5)} kJ/K (Δs = ${fmtNum(st.ds, 5)} kJ/(kg·K))`,
             uses: '1.1, 2.1',
-            note: 'Integral exacta de cv(T)/T con el polinomio de la Tabla A-2c.'
+            note: g.monoIdeal
+              ? 'Gas monoatómico ideal con cp constante (no Tabla A-2c): ∫cv/T dT = cv·ln(T₂/T₁), exacta.'
+              : 'Integral exacta de cv(T)/T con el polinomio de la Tabla A-2c.'
           });
         } else {
           addMemRow(mod3, {
@@ -6391,7 +7373,7 @@
           tau: '— (toda la trayectoria)',
           uses: '4.2, 4.3',
           note: m.localInversion
-            ? `Tramos con S_gen,local < 0: ${invRanges || 'ver veredicto'}.`
+            ? `Tramos con S_gen,local < 0: ${invRanges || 'ver veredicto'}.` + (m.cfg.thermalModel === 'tabla' ? ' Con la Tabla A-17 el inicio de cada tramo puede aparecer algo después del cruce T = Tb por el margen de discretización de la tabla; la detección sí/no no se ve afectada.' : '')
             : 'El balance global es compatible con un único foco Tb durante todo el recorrido.'
         });
 
@@ -6474,7 +7456,7 @@
           rowClass: verdictRowClass,
           tau: `S_gen(τ) = ${fmtNum(st.Sgen, 5)} kJ/K`,
           uses: '4.3, 4.4',
-          note: m.verdictDetail
+          note: m.verdictDetail + (m.verdictScope ? ' ' + m.verdictScope : '')
         });
       }
 
@@ -6605,6 +7587,7 @@
         tempUnit = unit;
         updateTempUnitUI();
         syncInputsToDOM(appState);
+        evaluateAndUpdate(false);
         updateReferenceUI();
         schedulePersist();
       }
@@ -6619,6 +7602,15 @@
         });
       }
 
+      // Lee una temperatura del DOM en K. En °C el campo muestra el valor redondeado a 1e-4;
+      // si no fue editado, se conserva el valor en K de appState para evitar deriva de precisión.
+      function readTempK(id, prevK) {
+        var v = numFromEl(id);
+        if (tempUnit === 'C' && Number.isFinite(v) && Number.isFinite(prevK) &&
+            v === Math.round(kelvinToDisp(prevK) * 1e4) / 1e4) return prevK;
+        return dispToKelvin(v);
+      }
+
       function readInputsFromDOM() {
         var gasEl = document.getElementById('input-gas');
         var thEl = document.getElementById('input-thermal-model');
@@ -6628,11 +7620,17 @@
 
         next.gas = gasEl ? gasEl.value : appState.gas;
         next.thermalModel = thEl && (thEl.value === 'cpT' || thEl.value === 'tabla') ? thEl.value : 'const';
+        if (next.gas !== 'aire' && next.thermalModel === 'tabla') {
+          next.thermalModel = 'const';
+          if (thEl) thEl.value = 'const';
+          var fallbackGasName = GASES[next.gas] ? GASES[next.gas].nombre : next.gas;
+          pendingThermalFallbackNotice = `Modelo térmico conmutado automáticamente a cp y cv constantes (Tabla A-2a, 300 K): la Tabla A-17 solo está disponible para aire y se seleccionó ${fallbackGasName}.`;
+        }
         next.mass = numFromEl('input-mass');
         next.p1 = numFromEl('input-p1');
-        next.t1 = dispToKelvin(numFromEl('input-t1'));
-        next.tb = dispToKelvin(numFromEl('input-tb'));
-        next.t0 = dispToKelvin(numFromEl('input-t0'));
+        next.t1 = readTempK('input-t1', appState.t1);
+        next.tb = readTempK('input-tb', appState.tb);
+        next.t0 = readTempK('input-t0', appState.t0);
         next.p0 = numFromEl('input-p0');
         var failEl = document.getElementById('input-fail-enabled');
         next.failEnabled = !!(failEl && failEl.checked);
@@ -6658,6 +7656,18 @@
         }
         if (proc === 'isobarico' || mode === 'vr') {
           next.vr = numFromEl('input-vr');
+        }
+        // Al escribir n≈0 en politrópico con objetivo P₂, el modo efectivo pasa a
+        // V₂/V₁: se conserva el V₂/V₁ derivado del último modelo válido (no el valor
+        // redondeado o pendiente del campo oculto) para evitar saltos de volumen.
+        if (proc === 'politropico' && appState.targetMode === 'p2' && mode === 'vr' &&
+            Number.isFinite(next.n) && Math.abs(next.n) < N_DEGEN_TOL &&
+            lastValidModel && lastValidModel.cfg &&
+            Number.isFinite(lastValidModel.vr) &&
+            lastValidModel.vr >= LIMITS.vr.min && lastValidModel.vr <= LIMITS.vr.max) {
+          next.vr = lastValidModel.vr;
+          var vrInputSync = document.getElementById('input-vr');
+          if (vrInputSync) vrInputSync.value = Number(lastValidModel.vr.toPrecision(8));
         }
         // En isocórico no se toca next.vr: computeModel fuerza V2/V1 = 1 y aquí
         // se conserva la preferencia del usuario para cuando vuelva a un proceso
@@ -6717,6 +7727,8 @@
         }
         var tmEl = document.getElementById('input-thermal-model');
         if (tmEl) {
+          var tmVal = (cfg.thermalModel === 'cpT' || cfg.thermalModel === 'tabla') ? cfg.thermalModel : 'const';
+          if (tmEl.value !== tmVal) tmEl.value = tmVal;
           for (var oi = 0; oi < tmEl.options.length; oi++) {
             if (tmEl.options[oi].value === 'tabla') tmEl.options[oi].disabled = cfg.gas !== 'aire';
           }
@@ -6947,6 +7959,12 @@
         if (res.valid) {
           currentValid = true;
           lastValidModel = res.model;
+          // El modelo puede recortar τ a τ_f (falla mecánica activa): sincronizar el
+          // estado y los controles visibles con el τ efectivo del cálculo válido.
+          appState.tau = res.model.cfg.tau;
+          var tauSyncPct = tauPct(appState.tau);
+          setInputVal('slider-tau', tauSyncPct);
+          setInputVal('input-tau', tauSyncPct);
           syncDerivedDisplay(appState);
           updateDerivedTargets(res.model);
           renderAll(res.model, {});
@@ -6975,6 +7993,7 @@
 
       // Handlers globales declarados con function (hoisted)
       var paramDebounceTimer = null;
+      var pendingThermalFallbackNotice = '';
 
       // Aplica los parámetros leídos del DOM ahora mismo.
       function applyParamChange() {
@@ -6987,6 +8006,17 @@
           pBtns[i].setAttribute('aria-pressed', 'false');
         }
         evaluateAndUpdate(true);
+        if (pendingThermalFallbackNotice) {
+          // El aviso solo se consume cuando hay un modelo válido donde mostrarlo;
+          // si otro campo es inválido, se conserva para la siguiente evaluación válida.
+          if (currentValid && lastValidModel) {
+            var thNotice = pendingThermalFallbackNotice;
+            pendingThermalFallbackNotice = '';
+            lastValidModel.alerts.push({ type: 'info', text: thNotice });
+            renderErrorAndAlertBanners({}, lastValidModel.alerts);
+            announce(thNotice);
+          }
+        }
       }
 
       // Vuelca una edición pendiente antes de que otro control reescriba el DOM
@@ -7096,7 +8126,7 @@
         }
         var gas = getGasConstants(appState.gas, appState.thermalModel);
         appState.process = 'politropico';
-        appState.nFree = Number(gas.k.toFixed(6)); // 6 decimales: |n−k| ≈ 4.5e-7 << N_DEGEN_TOL (1e-5)
+        appState.nFree = Number(gas.k.toFixed(6)); // 6 decimales: |n−k| ≤ 5e-7 < N_DEGEN_TOL (1e-6)
         appState.n = appState.nFree;
         appState.activePreset = null;
         syncInputsToDOM(appState);
@@ -7146,8 +8176,13 @@
       }
 
       function applyTau(newTau) {
-        var clamped = Math.max(0, Math.min(1, newTau));
         if (!currentValid || !lastValidModel) return;
+        var clamped = Math.max(0, Math.min(1, newTau));
+        var m = lastValidModel;
+        var fail = m.failure;
+        if (fail && fail.active && fail.willFail && Number.isFinite(fail.tauFail)) {
+          clamped = Math.min(clamped, fail.tauFail);
+        }
         appState.tau = clamped;
         var pct = tauPct(clamped);
         setInputVal('slider-tau', pct);
@@ -7156,7 +8191,6 @@
         var tauEl = document.getElementById('input-tau');
         if (tauEl && document.activeElement !== tauEl) tauEl.value = pct;
 
-        var m = lastValidModel;
         m.sTau = m.evalAtTau(clamped);
         m.cfg.tau = clamped;
 
@@ -7304,9 +8338,20 @@
         isAnimating = true;
         updateAnimButtonUI(true);
         animLastTime = performance.now();
+        var restartPending = false;
 
         function step(now) {
           if (!isAnimating) return;
+          // En bucle, tras mostrar τ = 1 durante un fotograma completo se
+          // reinicia en τ = 0 (antes se hacía en el mismo fotograma y el
+          // estado 2 nunca llegaba a pintarse).
+          if (restartPending) {
+            restartPending = false;
+            applyTau(0);
+            animLastTime = now;
+            animFrameId = requestAnimationFrame(step);
+            return;
+          }
           // Velocidad y bucle se leen en cada fotograma: cambiar el selector
           // durante la reproducción surte efecto de inmediato.
           var speedEl = document.getElementById('anim-speed');
@@ -7336,7 +8381,7 @@
           if (nextTau >= 1) {
             applyTau(1);
             if (loopNow) {
-              applyTau(0);
+              restartPending = true;
               animLastTime = now;
               animFrameId = requestAnimationFrame(step);
               return;
@@ -7433,12 +8478,19 @@
         lines.push(metaRow(['# Muestras_trayectoria', String(m.samples.length), '-']));
         lines.push(metaRow(['# Gas', m.gas.nombre, '-']));
         lines.push(metaRow(['# Proceso', m.cfg.process, '-']));
-        lines.push(metaRow(['# Modelo_termico', m.cfg.thermalModel === 'cpT' ? 'cp(T) Tabla A-2c (273-1800 K)' : (m.cfg.thermalModel === 'tabla' ? 'Tabla A-17 aire (200-2250 K)' : 'cp y cv constantes (300 K)'), '-']));
+        lines.push(metaRow(['# Modelo_termico',
+          m.cfg.thermalModel === 'cpT'
+            ? (m.gas.monoIdeal ? 'cp monoatomico constante (5/2 R_u; fuera de Tabla A-2c)' : 'cp(T) Tabla A-2c (273-1800 K)')
+            : (m.cfg.thermalModel === 'tabla' ? 'Tabla A-17 aire (200-2250 K)' : 'cp y cv constantes (300 K)'), '-']));
         lines.push(metaRow(['# n', m.cfg.process === 'isocorico' ? '∞' : (isPolyModel(m.cfg) && m.cfg.process === 'isentropico' ? (Number.isFinite(m.nEff) ? num(m.nEff, 6) : 'variable') : num(m.nEff, 6)), '-']));
         lines.push(metaRow(['# R', num(m.gas.R, 6), 'kJ/(kg·K)']));
-        lines.push(metaRow(['# cv', num(m.gas.cv, 6), 'kJ/(kg·K)']));
-        lines.push(metaRow(['# cp', num(m.gas.cp, 6), 'kJ/(kg·K)']));
-        lines.push(metaRow(['# k', num(m.gas.k, 6), '-']));
+        // Con modelo variable (cp(T) o A-17) cv, cp y k a 300 K no intervienen
+        // en el cálculo: se marcan como referencia para no confundirlos con
+        // constantes usadas por el modelo.
+        var refConst = isPolyModel(m.cfg) ? ' (referencia 300 K, no usado)' : '';
+        lines.push(metaRow(['# cv' + refConst, num(m.gas.cv, 6), 'kJ/(kg·K)']));
+        lines.push(metaRow(['# cp' + refConst, num(m.gas.cp, 6), 'kJ/(kg·K)']));
+        lines.push(metaRow(['# k' + refConst, num(m.gas.k, 6), '-']));
         lines.push(metaRow(['# Masa (m)', num(m.cfg.mass, 8), 'kg']));
         lines.push(metaRow(['# P1', num(m.s1.P, 8), 'kPa']));
         lines.push(metaRow(['# T1', num(m.s1.T, 8), 'K']));
@@ -7532,10 +8584,12 @@
         var filename = `analisis_cilindro_embolo_${m.gas.id}_${m.cfg.process}.csv`;
 
         function ok() {
+          closeDataMenu(true);
           setCsvStatus(`CSV descargado (UTF-8 con BOM, separador «${sep}», decimal «${dec}»): ${filename}`, false);
           announce(`Archivo CSV descargado: ${filename}.`);
         }
         function fail(detail) {
+          closeDataMenu(true);
           setCsvStatus('No se pudo descargar el CSV. Verifique los permisos del navegador.', true);
           announce('No se pudo descargar el archivo CSV.');
           if (detail) console.error('CSV:', detail);
@@ -7753,6 +8807,7 @@
         var loopEl = document.getElementById('anim-loop');
         var motionEl = document.getElementById('anim-reduce-motion');
         var unitEl = document.getElementById('temp-unit');
+        var guideEl = document.getElementById('quick-guide');
         var speed = speedEl ? Number(speedEl.value) : 1;
         if (!Number.isFinite(speed) || speed <= 0) speed = 1;
         return {
@@ -7760,19 +8815,21 @@
           animSpeed: speed,
           animLoop: !!(loopEl && loopEl.checked),
           reduceMotion: !!(motionEl && motionEl.checked),
+          quickGuideDismissed: !!(guideEl && guideEl.hidden),
           tempUnit: unitEl && unitEl.value === 'C' ? 'C' : (unitEl ? 'K' : tempUnit),
           theme: themeMode === 'dark' ? 'dark' : 'light'
         };
       }
 
       function sanitizeUiPrefs(raw) {
-        var prefs = { csvDecimal: '.', animSpeed: 1, animLoop: false, reduceMotion: false, tempUnit: 'K', theme: 'light' };
+        var prefs = { csvDecimal: '.', animSpeed: 1, animLoop: false, reduceMotion: false, quickGuideDismissed: false, tempUnit: 'K', theme: 'light' };
         if (!raw || typeof raw !== 'object') return prefs;
         if (raw.csvDecimal === ',' || raw.csvDecimal === '.') prefs.csvDecimal = raw.csvDecimal;
         var sp = Number(raw.animSpeed);
         if ([0.5, 1, 2, 4].indexOf(sp) !== -1) prefs.animSpeed = sp;
         if (typeof raw.animLoop === 'boolean') prefs.animLoop = raw.animLoop;
         if (typeof raw.reduceMotion === 'boolean') prefs.reduceMotion = raw.reduceMotion;
+        if (typeof raw.quickGuideDismissed === 'boolean') prefs.quickGuideDismissed = raw.quickGuideDismissed;
         if (raw.tempUnit === 'K' || raw.tempUnit === 'C') prefs.tempUnit = raw.tempUnit;
         if (raw.theme === 'dark' || raw.theme === 'light') prefs.theme = raw.theme;
         return prefs;
@@ -7783,10 +8840,12 @@
         var speedEl = document.getElementById('anim-speed');
         var loopEl = document.getElementById('anim-loop');
         var motionEl = document.getElementById('anim-reduce-motion');
+        var guideEl = document.getElementById('quick-guide');
         if (decEl && (prefs.csvDecimal === ',' || prefs.csvDecimal === '.')) decEl.value = prefs.csvDecimal;
         if (speedEl && [0.5, 1, 2, 4].indexOf(prefs.animSpeed) !== -1) speedEl.value = String(prefs.animSpeed);
         if (loopEl) loopEl.checked = !!prefs.animLoop;
         if (motionEl) motionEl.checked = !!prefs.reduceMotion;
+        if (guideEl) guideEl.hidden = !!prefs.quickGuideDismissed;
         tempUnit = prefs.tempUnit === 'C' ? 'C' : 'K';
         themeMode = prefs.theme === 'dark' ? 'dark' : 'light';
         updateThemeUI();
@@ -7827,6 +8886,7 @@
           animSpeed: prefs.animSpeed,
           animLoop: prefs.animLoop,
           reduceMotion: prefs.reduceMotion,
+          quickGuideDismissed: prefs.quickGuideDismissed,
           tempUnit: prefs.tempUnit,
           theme: prefs.theme
         };
@@ -8056,8 +9116,11 @@
         var f = (T - rows[lo][0]) / (rows[hi][0] - rows[lo][0]);
         return rows[lo][col] + f * (rows[hi][col] - rows[lo][col]);
       }
-      // Inversa P→T de saturación (kPa → °C): interpolación lineal en ln P dentro de [P_triple, P_c];
-      // fuera devuelve NaN. En los extremos exactos: punto triple y punto crítico (P_c → 101.06 °C).
+      // Inversa P→T de saturación (kPa → °C): dentro de la Tabla A-11 [51.25, 3975.1 kPa] se interpola
+      // linealmente en P, inversa exacta de r134aLookup (P_sat(T) es lineal en T dentro de la tabla).
+      // Por debajo de 51.25 kPa se conserva la rama logarítmica porque allí r134aLookup extrapola P_sat
+      // en escala ln P; por encima de 3975.1 kPa y hasta P_c se interpola linealmente hacia el punto
+      // crítico. Fuera de [P_triple, P_c] devuelve NaN. En los extremos exactos: triple y crítico (P_c → 101.06 °C).
       function r134aTFromP(P) {
         if (!(P >= R134A_P_TRIPLE && P <= R134A_P_CRIT)) return NaN;
         if (P === R134A_P_TRIPLE) return R134A_T_TRIPLE;
@@ -8067,10 +9130,16 @@
         for (var i = 0; i < n - 1; i++) {
           if (P >= rows[i][1] && P <= rows[i + 1][1]) { seg = i; break; }
         }
-        if (seg < 0) seg = P < rows[0][1] ? 0 : n - 2;
+        // P entre el último nodo tabulado y P_crit: se interpola hacia el punto crítico
+        // (extrapolar la última pendiente superaba T_crit antes de llegar a P_crit).
+        if (seg < 0 && P > rows[n - 1][1]) {
+          var lastRow = rows[n - 1];
+          return lastRow[0] + (P - lastRow[1]) / (R134A_P_CRIT - lastRow[1]) * (R134A_T_CRIT - lastRow[0]);
+        }
+        if (seg < 0) seg = 0;
         var a = rows[seg], b = rows[seg + 1];
-        var lnP = Math.log(P), lnA = Math.log(a[1]), lnB = Math.log(b[1]);
-        return a[0] + (lnP - lnA) / (lnB - lnA) * (b[0] - a[0]);
+        if (P < rows[0][1]) return a[0] + Math.log(P / a[1]) / Math.log(b[1] / a[1]) * (b[0] - a[0]);
+        return a[0] + (P - a[1]) / (b[1] - a[1]) * (b[0] - a[0]);
       }
       // Estado del R-134a: entrada T (°C) o P (kPa) y calidad x (0–1).
       function r134aState(mode, value, x) {
@@ -8084,8 +9153,10 @@
           if (P > R134A_P_CRIT) { out.errors.push('La presión supera la crítica (4059 kPa): no hay estado de saturación.'); return out; }
           T = (P === R134A_P_CRIT) ? R134A_T_CRIT : r134aTFromP(P);
           if (T > R134A_T_CRIT) { out.errors.push('La temperatura de saturación supera el punto crítico (101.06 °C): no hay estado de saturación.'); return out; }
-          if (P < R134A_SAT_ROWS[0][1] || P > R134A_SAT_ROWS[R134A_SAT_ROWS.length - 1][1]) {
-            out.alerts.push('Presión fuera de la Tabla A-11 (51.25–3975 kPa): T_sat se interpola/extrapola en escala ln P, v_g se estima como gas ideal R·T/P_sat y las demás propiedades se extrapolan linealmente desde el tramo extremo; precisión reducida.');
+          if (P < R134A_SAT_ROWS[0][1]) {
+            out.alerts.push('Presión fuera de la Tabla A-11 (51.25–3975 kPa), por debajo de 51.25 kPa: T_sat se extrapola en escala ln P, v_g se estima como gas ideal R·T/P_sat y las demás propiedades se extrapolan linealmente desde el tramo extremo; precisión reducida.');
+          } else if (P > R134A_SAT_ROWS[R134A_SAT_ROWS.length - 1][1]) {
+            out.alerts.push('Presión fuera de la Tabla A-11 (51.25–3975 kPa), por encima de 3975.1 kPa: T_sat se interpola linealmente hacia el punto crítico (4059 kPa; 101.06 °C) y las demás propiedades se extrapolan linealmente en T desde el nodo extremo; precisión reducida.');
           }
         } else {
           T = value;
@@ -8758,6 +9829,9 @@
         var f = (T - nd[lo][0]) / (nd[hi][0] - nd[lo][0]);
         return nd[lo][col] + f * (nd[hi][col] - nd[lo][col]);
       }
+      // Interpolación en P entre las dos isóbaras que encierran P (o extrapolación desde las extremas):
+      // u, h y s son lineales en P; v se interpola como P·v lineal en P en todos los intervalos,
+      // porque el volumen específico del vapor varía aproximadamente como 1/P (no linealmente en P).
       function a6Lookup(P, T, col) {
         var iso = A6_ISOBARS, n = iso.length;
         var ia, ib;
@@ -8768,9 +9842,9 @@
           while (ib - ia > 1) { var mid = (ia + ib) >> 1; if (iso[mid].P <= P) ia = mid; else ib = mid; }
         }
         var va = a6IsobarAt(iso[ia], T, col), vb = a6IsobarAt(iso[ib], T, col);
-        if (P < iso[0].P && col === A6_COL.v && P > 0 && va > 0 && vb > 0) {
-          var pvA = iso[0].P * va, pvB = iso[1].P * vb;
-          var pv = pvA + (P - iso[0].P) / (iso[1].P - iso[0].P) * (pvB - pvA);
+        if (col === A6_COL.v && P > 0 && va > 0 && vb > 0) {
+          var pvA = iso[ia].P * va, pvB = iso[ib].P * vb;
+          var pv = pvA + (P - iso[ia].P) / (iso[ib].P - iso[ia].P) * (pvB - pvA);
           return pv / P;
         }
         return va + (P - iso[ia].P) / (iso[ib].P - iso[ia].P) * (vb - va);
@@ -8789,7 +9863,14 @@
         out.Tsat = Tsat;
         if (!supercritical && T <= Tsat) { out.errors.push('T ≤ T_sat(P) = ' + Tsat.toFixed(2) + ' °C: el estado es líquido comprimido o mezcla; use el modo de saturación.'); return out; }
         if (supercritical && T < 375) { out.errors.push('Con P supercrítica y T < 375 °C el estado es líquido comprimido o supercrítico: use la región de líquido comprimido (Tabla A-7).'); return out; }
-        if (P < A6_P_MIN || P > A6_P_MAX) out.alerts.push('Presión fuera de la Tabla A-6 (10–60 000 kPa): propiedades extrapoladas desde las isóbaras extremas (v ∝ 1/P por P·v lineal en baja presión); precisión reducida.');
+        if (P < A6_P_MIN || P > A6_P_MAX) out.alerts.push('Presión fuera de la Tabla A-6 (10–60 000 kPa): propiedades extrapoladas desde las isóbaras extremas (u, h y s lineales en P; v mediante P·v lineal en P); precisión reducida.');
+        if (P >= 20000 && P <= 23000 && T >= 370 && T <= 380) {
+          out.alerts.push('Zona cercana al punto crítico del agua (P ≈ 20–23 MPa, T ≈ 370–380 °C): los nodos de la Tabla A-6 están muy espaciados y la interpolación lineal en T y P puede desviar apreciablemente v y h (hasta ~12 % en v y ~130 kJ/kg en h); interprete estos valores con cautela.');
+        }
+        var a6MinTabT = A6_ISOBARS[0].nodes[0][0];
+        if (T < a6MinTabT) {
+          out.alerts.push(`Temperatura T = ${fmtNum(T, 2)} °C por debajo del primer nodo tabulado de la Tabla A-6 (${fmtNum(a6MinTabT, 2)} °C en la isóbara de ${A6_ISOBARS[0].P} kPa): propiedades extrapoladas en temperatura desde los tramos extremos; precisión reducida.`);
+        }
         if (T > A6_T_MAX) out.alerts.push('Temperatura por encima de 1300 °C (última fila de la Tabla A-6): propiedades extrapoladas linealmente; precisión reducida.');
         out.vals = { v: a6Lookup(P, T, A6_COL.v), u: a6Lookup(P, T, A6_COL.u), h: a6Lookup(P, T, A6_COL.h), s: a6Lookup(P, T, A6_COL.s) };
         if (!(out.vals.v > 0) || !Number.isFinite(out.vals.v) || !Number.isFinite(out.vals.u) || !Number.isFinite(out.vals.h) || !Number.isFinite(out.vals.s)) {
@@ -8956,6 +10037,20 @@
         var va = a7IsobarAt(iso[ia], T, col), vb = a7IsobarAt(iso[ib], T, col);
         return va + (P - iso[ia].P) / (iso[ib].P - iso[ia].P) * (vb - va);
       }
+      // Último nodo de temperatura de la isóbara limitante en la interpolación en P.
+      function a7TempUpperAtP(P) {
+        var iso = A7_ISOBARS, n = iso.length;
+        var ia, ib;
+        if (P <= iso[0].P) { ia = 0; ib = 1; }
+        else if (P >= iso[n - 1].P) { ia = n - 2; ib = n - 1; }
+        else {
+          ia = 0; ib = n - 1;
+          while (ib - ia > 1) { var mid = (ia + ib) >> 1; if (iso[mid].P <= P) ia = mid; else ib = mid; }
+        }
+        var ta = iso[ia].nodes[iso[ia].nodes.length - 1][0];
+        var tb = iso[ib].nodes[iso[ib].nodes.length - 1][0];
+        return ta <= tb ? { T: ta, P: iso[ia].P } : { T: tb, P: iso[ib].P };
+      }
       // Líquido comprimido (P, T): válido si T < T_sat(P) (o P supercrítica, sin T_sat).
       function waterCompressed(P, T) {
         var out = { errors: [], alerts: [], P: P, T: T, vals: null, Tsat: NaN };
@@ -8969,6 +10064,13 @@
         if (T < A7_T_MIN) { out.errors.push('La temperatura es inferior a 0 °C (primer nodo de la Tabla A-7): fuera del rango de líquido comprimido.'); return out; }
         if (T > A7_T_MAX) { out.errors.push('La temperatura supera 380 °C (último nodo de la Tabla A-7): use la región de vapor sobrecalentado (Tabla A-6).'); return out; }
         if (P < A7_P_MIN || P > A7_P_MAX) out.alerts.push('Presión fuera de la Tabla A-7 (5–50 MPa): propiedades extrapoladas linealmente desde las isóbaras extremas; precisión reducida.');
+        if (P >= 20000 && P <= 23000 && T >= 370 && T <= 380) {
+          out.alerts.push('Zona cercana al punto crítico del agua (P ≈ 20–23 MPa, T ≈ 370–380 °C): los nodos de la Tabla A-7 están muy espaciados y la interpolación lineal en T y P puede desviar apreciablemente v y h (hasta ~12 % en v y ~130 kJ/kg en h); interprete estos valores con cautela.');
+        }
+        var a7Lim = a7TempUpperAtP(P);
+        if (T > a7Lim.T) {
+          out.alerts.push(`Temperatura T = ${fmtNum(T, 2)} °C supera el último nodo tabulado de la Tabla A-7 para P = ${fmtNum(P, 1)} kPa (${fmtNum(a7Lim.T, 2)} °C en la isóbara de ${a7Lim.P} kPa): propiedades extrapoladas en temperatura; precisión reducida.`);
+        }
         out.vals = { v: a7Lookup(P, T, A7_COL.v), u: a7Lookup(P, T, A7_COL.u), h: a7Lookup(P, T, A7_COL.h), s: a7Lookup(P, T, A7_COL.s) };
         if (!(out.vals.v > 0) || !Number.isFinite(out.vals.v) || !Number.isFinite(out.vals.u) || !Number.isFinite(out.vals.h) || !Number.isFinite(out.vals.s)) {
           out.errors.push('El estado está fuera del dominio físico de la tabla (v ≤ 0 o propiedades no finitas); reduzca la extrapolación de presión.');
@@ -8979,7 +10081,8 @@
 
       // ---- R-134a sobrecalentado · Tabla A-13 (Çengel 7.ª ed.): 18 isóbaras, 0.06–1.60 MPa (extraídas del PDF) ----
       // Nodo: [T (°C), v (m³/kg), u, h (kJ/kg), s (kJ/(kg·K))]. P en kPa. Primer nodo de cada isóbara: vapor saturado.
-      // Interpolación lineal en T dentro de cada isóbara y lineal en P entre isóbaras vecinas. Fuera de la malla: extrapolación lineal (se avisa).
+      // Interpolación lineal en T dentro de cada isóbara; en P, u, h y s lineales y v como P·v lineal en P
+      // entre isóbaras vecinas. Fuera de la malla: extrapolación con la misma regla (se avisa).
       var A13_ISOBARS = [
         { P: 60, nodes: [
           [-36.95, 0.31121, 209.12, 227.79, 0.9644],
@@ -9298,6 +10401,8 @@
         var f = (T - nd[lo][0]) / (nd[hi][0] - nd[lo][0]);
         return nd[lo][col] + f * (nd[hi][col] - nd[lo][col]);
       }
+      // Interpolación en P entre isóbaras vecinas (o extrapolación desde las extremas): u, h y s
+      // lineales en P; v como P·v lineal en P en todos los intervalos (v ≈ R·T/P).
       function a13Lookup(P, T, col) {
         var iso = A13_ISOBARS, n = iso.length;
         var ia, ib;
@@ -9308,9 +10413,9 @@
           while (ib - ia > 1) { var mid = (ia + ib) >> 1; if (iso[mid].P <= P) ia = mid; else ib = mid; }
         }
         var va = a13IsobarAt(iso[ia], T, col), vb = a13IsobarAt(iso[ib], T, col);
-        if (P < iso[0].P && col === A13_COL.v && P > 0 && va > 0 && vb > 0) {
-          var pvA = iso[0].P * va, pvB = iso[1].P * vb;
-          var pv = pvA + (P - iso[0].P) / (iso[1].P - iso[0].P) * (pvB - pvA);
+        if (col === A13_COL.v && P > 0 && va > 0 && vb > 0) {
+          var pvA = iso[ia].P * va, pvB = iso[ib].P * vb;
+          var pv = pvA + (P - iso[ia].P) / (iso[ib].P - iso[ia].P) * (pvB - pvA);
           return pv / P;
         }
         return va + (P - iso[ia].P) / (iso[ib].P - iso[ia].P) * (vb - va);
@@ -9346,7 +10451,7 @@
         var Tsat = r134aTFromP(P);
         out.Tsat = Tsat;
         if (T <= Tsat) { out.errors.push('T ≤ T_sat(P) = ' + Tsat.toFixed(2) + ' °C: el estado es líquido comprimido o mezcla; use el modo de saturación.'); return out; }
-        if (P < A13_P_MIN || P > A13_P_MAX) out.alerts.push('Presión fuera de la Tabla A-13 (60–1600 kPa): propiedades extrapoladas desde las isóbaras extremas (v ∝ 1/P por P·v lineal en baja presión); precisión reducida.');
+        if (P < A13_P_MIN || P > A13_P_MAX) out.alerts.push('Presión fuera de la Tabla A-13 (60–1600 kPa): propiedades extrapoladas desde las isóbaras extremas (u, h y s lineales en P; v mediante P·v lineal en P); precisión reducida.');
         var maxTabT = a13MaxTempAtP(P);
         if (T < A13_T_LOW || T > maxTabT) out.alerts.push('Temperatura fuera de la Tabla A-13 (' + A13_T_LOW + '–' + maxTabT + ' °C para P = ' + fmtNum(P, 2) + ' kPa): propiedades extrapoladas linealmente; precisión reducida.');
         out.vals = { v: a13Lookup(P, T, A13_COL.v), u: a13Lookup(P, T, A13_COL.u), h: a13Lookup(P, T, A13_COL.h), s: a13Lookup(P, T, A13_COL.s) };
@@ -9545,7 +10650,7 @@
         var vDec = st.region === 'comprimido' ? 7 : 6;
         var rows = isSatTable
           ? [['Temperatura T (°C)', 'T', 2], ['Presión P (kPa)', 'P', 3], ['Volumen específico v (m³/kg)', 'v', 5], ['Energía interna u (kJ/kg)', 'u', 3], ['Entalpía h (kJ/kg)', 'h', 3], ['Entropía s (kJ/(kg·K))', 's', 5]]
-          : [['Presión P (kPa)', 'P', 0], ['Temperatura T (°C)', 'T', 2], ['Volumen específico v (m³/kg)', 'v', vDec], ['Energía interna u (kJ/kg)', 'u', 2], ['Entalpía h (kJ/kg)', 'h', 2], ['Entropía s (kJ/(kg·K))', 's', 4]];
+          : [['Presión P (kPa)', 'P', 3], ['Temperatura T (°C)', 'T', 2], ['Volumen específico v (m³/kg)', 'v', vDec], ['Energía interna u (kJ/kg)', 'u', 2], ['Entalpía h (kJ/kg)', 'h', 2], ['Entropía s (kJ/(kg·K))', 's', 4]];
         var cell = function (cls, txt) { var td = document.createElement('td'); td.className = cls; td.textContent = txt; return td; };
         rows.forEach(function (r) {
           var tr = document.createElement('tr');
@@ -9579,22 +10684,283 @@
         renderStateCalc();
       }
 
+      // Pestañas principales: Simulación (1), Calculadora (2) y Memoria/fundamentos (3).
+      // Se ocultan con [hidden] sin destruir el DOM para conservar cálculos y estado.
+      var TAB_NAMES = ['simulacion', 'calculadora', 'memoria'];
+      var activeTab = 'simulacion';
+
+      function tabNameFromHash(hash) {
+        var h = String(hash || '').replace(/^#/, '');
+        if (h === 'calculadora') return 'calculadora';
+        if (h === 'memoria' || h === 'memoria-y-fundamentos' || h === 'fuentes' || /^memoria-/.test(h)) return 'memoria';
+        if (h === 'simulacion' || h === 'resultados-visuales') return 'simulacion';
+        return null;
+      }
+
+      // Recalcular la geometría de los diagramas al hacerse visible la pestaña de simulación.
+      function refreshSimulationGeometry() {
+        if (lastValidModel) {
+          renderPVDiagram(lastValidModel);
+          renderTSDiagram(lastValidModel);
+          updateChartSliderAria(lastValidModel);
+        }
+        alignChartModules();
+        updateCylinderScrollCue();
+      }
+
+      function activateTab(name, opts) {
+        opts = opts || {};
+        if (TAB_NAMES.indexOf(name) === -1) name = 'simulacion';
+        var changed = name !== activeTab;
+        activeTab = name;
+        for (var i = 0; i < TAB_NAMES.length; i++) {
+          var n = TAB_NAMES[i];
+          var selected = n === name;
+          var btn = document.getElementById('tab-' + n);
+          var panel = document.getElementById('panel-' + n);
+          if (btn) {
+            btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+            btn.setAttribute('tabindex', selected ? '0' : '-1');
+          }
+          if (panel) panel.hidden = !selected;
+        }
+        if (name === 'simulacion') {
+          refreshSimulationGeometry();
+        } else if (name === 'calculadora' && typeof renderStateCalc === 'function') {
+          renderStateCalc();
+        }
+        if (typeof updateTabAlertIndicator === 'function') updateTabAlertIndicator();
+        if (typeof updateStaleBanner === 'function') updateStaleBanner();
+        if (changed && !opts.initial && !opts.keepScroll) {
+          // Volver al inicio de la página al cambiar de pestaña. Se asigna scrollTop
+          // (no window.scrollTo) para no depender de APIs no implementadas en jsdom.
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+        }
+      }
+
+      function setTabHash(name) {
+        var target = '#' + name;
+        if (window.location.hash === target) return;
+        try { window.location.hash = target; } catch (e) { /* sin navegación por hash */ }
+      }
+
+      // Guía rápida plegable y descartable en Simulación. El botón «Ayuda» y
+      // el atajo ? la reabren desde cualquier pestaña, fuera de campos editables.
+      function dismissQuickGuide() {
+        var guide = document.getElementById('quick-guide');
+        if (!guide || guide.hidden) return;
+        guide.hidden = true;
+        var helpBtn = document.getElementById('btn-help');
+        if (helpBtn && typeof helpBtn.focus === 'function') helpBtn.focus();
+        announce('Guía rápida ocultada. Puede reabrirla con el botón Ayuda o la tecla ?.');
+        schedulePersist();
+      }
+
+      function openQuickGuide() {
+        var guide = document.getElementById('quick-guide');
+        if (!guide) return;
+        var wasHidden = guide.hidden;
+        if (activeTab !== 'simulacion') {
+          activateTab('simulacion');
+          setTabHash('simulacion');
+        }
+        guide.hidden = false;
+        guide.open = true;
+        if (wasHidden) schedulePersist();
+        if (typeof guide.scrollIntoView === 'function') {
+          try {
+            guide.scrollIntoView({ behavior: reducedMotionEnabled() ? 'auto' : 'smooth', block: 'start' });
+          } catch (e) { /* navegadores sin opciones de scroll */ }
+        }
+        var summary = guide.querySelector('summary');
+        if (summary && typeof summary.focus === 'function') {
+          try { summary.focus({ preventScroll: true }); } catch (e) { summary.focus(); }
+        }
+        announce(wasHidden ? 'Guía rápida restaurada.' : 'Guía rápida abierta.');
+      }
+
+      function closeDataMenu(returnFocus) {
+        var menu = document.getElementById('data-menu');
+        if (!menu) return;
+        var wasOpen = menu.open;
+        if (wasOpen) menu.open = false;
+        if (returnFocus && wasOpen) {
+          var sum = menu.querySelector('summary');
+          if (sum) { try { sum.focus({ preventScroll: true }); } catch (e) { sum.focus(); } }
+        }
+      }
+
+      function printReport() {
+        if (typeof flushParamChange === 'function') flushParamChange();
+        closeDataMenu(true);
+        updatePrintSummary();
+        announce('Preparando el informe completo para imprimir o guardar como PDF.');
+        try { window.print(); } catch (e) { /* impresión no disponible */ }
+      }
+
+      function setupDataMenu() {
+        var menu = document.getElementById('data-menu');
+        if (!menu) return;
+        document.addEventListener('click', function (ev) {
+          if (!menu.open) return;
+          if (menu.contains(ev.target)) return;
+          menu.open = false;
+        });
+        // Cerrar con Escape antes de que el atajo global detenga la animación,
+        // devolviendo el foco al disparador para no perder la posición de teclado.
+        menu.addEventListener('keydown', function (ev) {
+          if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
+          if (!menu.open) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          menu.open = false;
+          var summary = menu.querySelector('summary');
+          if (summary) summary.focus();
+        });
+      }
+
+      function setupTabs() {
+        var tablist = document.querySelector('.app-tabs');
+        if (!tablist) return;
+
+        for (var i = 0; i < TAB_NAMES.length; i++) {
+          (function (name) {
+            var btn = document.getElementById('tab-' + name);
+            if (!btn) return;
+            btn.addEventListener('click', function () {
+              if (activeTab === 'simulacion' && name !== 'simulacion' && typeof flushParamChange === 'function') {
+                flushParamChange();
+              }
+              activateTab(name);
+              setTabHash(name);
+            });
+            btn.addEventListener('keydown', function (ev) {
+              var idx = TAB_NAMES.indexOf(activeTab);
+              var next = null;
+              if (ev.key === 'ArrowRight') next = (idx + 1) % TAB_NAMES.length;
+              else if (ev.key === 'ArrowLeft') next = (idx + TAB_NAMES.length - 1) % TAB_NAMES.length;
+              else if (ev.key === 'Home') next = 0;
+              else if (ev.key === 'End') next = TAB_NAMES.length - 1;
+              else return;
+              ev.preventDefault();
+              var targetName = TAB_NAMES[next];
+              if (activeTab === 'simulacion' && targetName !== 'simulacion' && typeof flushParamChange === 'function') {
+                flushParamChange();
+              }
+              activateTab(targetName);
+              setTabHash(targetName);
+              var targetBtn = document.getElementById('tab-' + targetName);
+              if (targetBtn) targetBtn.focus();
+            });
+          })(TAB_NAMES[i]);
+        }
+
+        window.addEventListener('hashchange', function () {
+          var name = tabNameFromHash(window.location.hash);
+          if (name && name !== activeTab) activateTab(name);
+        });
+
+        // El enlace «Ver diagramas y resultados» del encabezado debe activar la
+        // pestaña de simulación cuando se pulsa desde otra pestaña.
+        var link = document.getElementById('link-resultados');
+        if (link) {
+          link.addEventListener('click', function (ev) {
+            if (activeTab === 'simulacion') return;
+            ev.preventDefault();
+            activateTab('simulacion');
+            // Conservar el destino original del enlace para que el navegador
+            // desplace hasta los diagramas.
+            try { window.location.hash = 'resultados-visuales'; } catch (e) {}
+            var target = document.getElementById('resultados-visuales');
+            if (target && typeof target.scrollIntoView === 'function') {
+              try {
+                target.scrollIntoView({ behavior: reducedMotionEnabled() ? 'auto' : 'smooth', block: 'start' });
+              } catch (e) { /* navegadores sin opciones de scroll */ }
+            }
+          });
+        }
+
+        // Enlaces internos que activan otra pestaña y desplazan a una sección.
+        var gotoEls = document.querySelectorAll('[data-goto-tab]');
+        for (var j = 0; j < gotoEls.length; j++) {
+          gotoEls[j].addEventListener('click', function (ev) {
+            var name = this.getAttribute('data-goto-tab');
+            var targetId = this.getAttribute('data-goto-target');
+            if (TAB_NAMES.indexOf(name) === -1) return;
+            ev.preventDefault();
+            activateTab(name);
+            setTabHash(name);
+            var target = targetId ? document.getElementById(targetId) : null;
+            if (target && typeof target.scrollIntoView === 'function') {
+              try {
+                target.scrollIntoView({ behavior: reducedMotionEnabled() ? 'auto' : 'smooth', block: 'start' });
+              } catch (e) { /* navegadores sin opciones de scroll */ }
+            }
+          });
+        }
+
+        var initial = tabNameFromHash(window.location.hash) || 'simulacion';
+        activateTab(initial, { initial: true });
+
+        // Cinta de resultados anteriores: lleva al primer campo inválido.
+        var staleLink = document.getElementById('stale-banner-link');
+        if (staleLink) {
+          staleLink.addEventListener('click', function (ev) {
+            var firstKey = Object.keys(lastInvalidErrors || {})[0];
+            var firstInp = firstKey && FIELD_INPUT_MAP[firstKey];
+            if (!firstInp) return;
+            ev.preventDefault();
+            focusSimulationField(firstInp);
+          });
+        }
+      }
+
       async function initApp() {
         setupKeyboardRadioGroup('process-radiogroup', selectProcess, 'data-process');
         setupKeyboardRadioGroup('target-mode-group', selectTargetMode, 'data-mode');
         attachChartScrubbing('svg-pv', true);
         attachChartScrubbing('svg-ts', false);
 
-        window.addEventListener('resize', alignChartModules);
-        window.addEventListener('resize', updateCylinderScrollCue);
+        var resizeRaf = 0;
+        window.addEventListener('resize', function () {
+          if (resizeRaf) return;
+          resizeRaf = window.requestAnimationFrame(function () {
+            resizeRaf = 0;
+            alignChartModules();
+            updateCylinderScrollCue();
+          });
+        });
+        var tabsBarEl = document.querySelector('.tabs-bar');
+        function syncTabsBarHeight() {
+          if (!tabsBarEl) return;
+          var h = tabsBarEl.offsetHeight;
+          if (h > 0) document.documentElement.style.setProperty('--tabs-bar-h', h + 'px');
+        }
+        if (tabsBarEl) {
+          syncTabsBarHeight();
+          if (typeof window.ResizeObserver === 'function') {
+            new ResizeObserver(syncTabsBarHeight).observe(tabsBarEl);
+          }
+        }
         var cylScrollWrap = document.querySelector('.svg-cylinder-wrap');
         if (cylScrollWrap) cylScrollWrap.addEventListener('scroll', updateCylinderScrollCue);
         initStateCalc();
+        setupTabs();
+        setupDataMenu();
+        window.addEventListener('beforeprint', function () { updatePrintSummary(); });
 
         // Notación matemática en textos estáticos (subíndices/superíndices).
         upgradeMathTextNodes(document.querySelector('.page-grid') || document.body);
 
         // Preferencias de interfaz y ayudas iniciales (F.2, F.6, C.5).
+        // Tema inicial según el sistema en la primera visita (sin preferencia guardada);
+        // «Movimiento reducido» sigue siendo una opción manual.
+        try {
+          if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            themeMode = 'dark';
+          }
+        } catch (eMq) { /* sin matchMedia */ }
         updateThemeUI();
         updateMotionUI();
         updateTempUnitUI();
@@ -9664,8 +11030,17 @@
             // Space debe activar el botón, la opción de radio o el enlace con el
             // foco (WCAG 2.1.1): el atajo global solo actúa fuera de controles.
             if (isInteractiveTarget(ev.target)) return;
+            // El atajo se limita a la zona de simulación (.visual-column): fuera
+            // de ella Space conserva el desplazamiento normal de la página.
+            if (!ev.target || typeof ev.target.closest !== 'function' || !ev.target.closest('.visual-column')) return;
             ev.preventDefault();
             toggleAnimation();
+          } else if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+            // Ayuda contextual: solo fuera de campos editables para no
+            // secuestrar la escritura de «?» dentro de una entrada.
+            if (ev.defaultPrevented || isEditableTarget(ev.target)) return;
+            ev.preventDefault();
+            openQuickGuide();
           } else if (ev.key === 'Escape' && isAnimating) {
             // Escape detiene la animación aunque el foco esté en un botón, pero
             // no secuestra la tecla dentro de un campo editable.
@@ -9698,10 +11073,12 @@
         var filename = `analisis_cilindro_embolo_${m.gas.id}_${m.cfg.process}.csv`;
 
         function ok() {
+          closeDataMenu(true);
           setCsvStatus(`CSV copiado al portapapeles: ${filename}`, false);
           announce(`Archivo CSV copiado al portapapeles: ${filename}.`);
         }
         function fail(detail) {
+          closeDataMenu(true);
           setCsvStatus('No se pudo copiar el CSV al portapapeles.', true);
           announce('No se pudo copiar el CSV.');
           if (detail) console.error('CSV copy:', detail);
@@ -9743,6 +11120,12 @@
       window.updateCylinderScrollCue = updateCylinderScrollCue;
       window.pinReference = pinReference;
       window.clearReference = clearReference;
+      window.activateTab = activateTab;
+      window.tabNameFromHash = tabNameFromHash;
+      window.printReport = printReport;
+      window.focusSimulationField = focusSimulationField;
+      window.openQuickGuide = openQuickGuide;
+      window.dismissQuickGuide = dismissQuickGuide;
 
       // Motor de cálculo expuesto para pruebas de regresión y uso externo.
       window.computeModel = computeModel;
